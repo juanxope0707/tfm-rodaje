@@ -38,7 +38,22 @@ npm test                # tests (Vitest)
 npm run test:coverage   # cobertura; falla si el dominio baja del 100 %
 npm run typecheck       # tsc --noEmit
 npm run lint            # ESLint
+npm run supabase -- <comando>   # CLI de Supabase con la cuenta PERSONAL (token en .env.supabase)
+npm run check:rls       # prueba de aislamiento entre dos usuarios contra la base remota (no deja datos)
 ```
+
+## Cuentas (proyecto personal, nunca las de Flownexion)
+
+- GitHub: `juanxope0707`. El remoto y `credential.username` del repo ya fuerzan esa cuenta; no hace
+  falta cambiar la cuenta activa de `gh`.
+- Supabase: cuenta personal, vía `npm run supabase`, que lee `SUPABASE_ACCESS_TOKEN` de
+  `.env.supabase`. No usar el conector MCP de Supabase en este proyecto: está en la cuenta de empresa.
+  En este PC hay un `SUPABASE_ACCESS_TOKEN` global de empresa: por eso el script usa `dotenv -o`
+  (el del fichero manda). Proyecto `tfm-rodaje`, ref `wavntwomoeyfgyhjecty`, organización `tfm`.
+- Migraciones en remoto: `npm run supabase -- db push --remote -p <contraseña> --dry-run`, y sin
+  `--dry-run` más `--yes` para aplicar. Después, `npm run check:rls`.
+- El repo está conectado a la integración de GitHub de Supabase: lo que llegue a `main` en
+  `supabase/migrations` se despliega solo. Las migraciones se aplican y prueban antes del push.
 
 ## Convenciones
 
