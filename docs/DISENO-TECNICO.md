@@ -1,0 +1,173 @@
+# Diseño técnico · Del guion al rodaje
+
+> Estado: borrador 0.1 · 05/12/2026 · Desarrolla la especificación (`ESPECIFICACION.md`).
+> Formato de design doc del máster (bloque 018): contexto, decisiones con alternativas, diseño,
+> riesgos y plan por fases. Las decisiones van como ADR numerados.
+
+---
+
+## 1. Arquitectura
+
+Arquitectura por capas con la regla de dependencias de Clean Architecture: **las capas de dentro
+no conocen a las de fuera**. El dominio es TypeScript puro, sin Next.js, sin Supabase y sin IA.
+
+```mermaid
+flowchart TB
+  UI["Interfaz · Next.js App Router<br/>páginas, componentes, route handlers"] --> APP
+  APP["Aplicación · casos de uso<br/>DesglosarGuion, ProponerPlan, CompartirHoja..."] --> DOM
+  INF["Infraestructura · adaptadores<br/>Supabase, Claude, generador de imágenes"] --> APP
+  INF --> DOM
+  DOM["Dominio · TypeScript puro<br/>guion, escenas, octavos, plan, necesidades, avisos"]
+```
+
+- **Dominio** (`src/domain`): modelos y reglas. Lector de Fountain, cálculo de octavos, propuesta
+  de plan, deducción de necesidades, avisos. Sin dependencias externas. Cobertura 100 %.
+- **Aplicación** (`src/application`): casos de uso que orquestan. Definen los **puertos**
+  (interfaces) que necesitan: `ScriptRepository`, `ScriptAnalyzer`, `ImageGenerator`...
+- **Infraestructura** (`src/infrastructure`): implementa los puertos. Es lo único que importa
+  `@supabase/supabase-js` o los SDK de IA.
+- **Interfaz** (`src/app`, `src/components`): Next.js. Llama a los casos de uso desde los route
+  handlers y server actions. Las claves de API viven solo aquí, en servidor.
+
+Lección aprendida del proyecto de referencia del máster (invoices-api): los casos de uso **no**
+importan nada de infraestructura. Dependen de la interfaz del puerto, y la implementación se
+inyecta.
+
+```
+src/
+├── domain/            # puro, testeado al 100 %
+├── application/       # casos de uso + puertos
+├── infrastructure/    # supabase/, ai/, images/
+├── app/               # rutas de Next.js
+└── components/
+```
+
+---
+
+## 2. Decisiones (ADR)
+
+### ADR-001 · Stack
+- **Decisión:** Next.js (App Router) + TypeScript estricto + Tailwind CSS v4 + Supabase
+  (PostgreSQL, Auth, Storage) + Vercel. Tests con Vitest y Playwright.
+- **Por qué:** es el stack por defecto de mis proyectos personales, tiene capa gratuita en todo
+  (restricción de coste cercano a cero) y Supabase da RLS para aislar a cada usuario.
+- **Alternativas:** backend separado (Express o NestJS) + SPA. Más piezas que desplegar y
+  mantener sin ganar nada para este tamaño.
+
+### ADR-002 · La IA solo lee; el plan lo calcula código
+- **Decisión:** la IA extrae del guion lo que dice (escenas, personajes, necesidades explícitas) y
+  propone planos. La duración, la propuesta de plan, las necesidades deducidas por regla y los
+  avisos son **funciones puras del dominio**.
+- **Por qué:** el plan tiene que dar siempre el mismo resultado con los mismos datos, poder
+  testearse a fondo y recalcularse gratis cada vez que el usuario mueve una escena.
+- **Alternativa descartada:** pedir el plan entero a la IA. Resultados distintos en cada llamada,
+  imposible de testear y con coste en cada cambio.
+
+### ADR-003 · Fountain como formato de referencia y lector propio
+- **Decisión:** el guion se convierte siempre al modelo de dominio a través de un lector de
+  Fountain propio. Un PDF se pasa a texto y se normaliza al mismo modelo.
+- **Por qué:** Fountain es texto plano y abierto, y su sintaxis cubre lo que necesitamos
+  (encabezados, personajes, diálogos, acotaciones). Un lector propio pequeño y testeado se entiende
+  y se controla mejor que una dependencia que hace mucho más.
+- **Alcance del lector:** portada, encabezados de escena (también en español: INTERIOR, EXTERIOR,
+  DÍA, NOCHE), personajes con extensiones (V.O., O.S., OFF, CONT'D, CONT.), diálogos, acotaciones,
+  transiciones, notas `[[ ]]` y bloques ignorados `/* */`.
+
+### ADR-004 · Duración en octavos de página, estimada
+- **Decisión:** la duración de cada escena se estima simulando la maqueta estándar de guion
+  (Courier 12): acción a 61 caracteres por línea, diálogo a 35, acotación a 30 y 55 líneas por
+  página. Se redondea a octavos con un mínimo de 1/8.
+- **Por qué:** es la unidad del oficio y la base del cálculo de días.
+- **Límite conocido:** es una estimación. En un PDF real se puede contrastar con las páginas del
+  documento. Se documenta en el README.
+
+### ADR-005 · Proveedores de IA detrás de puertos
+- **Decisión:** dos puertos, `ScriptAnalyzer` (texto) e `ImageGenerator` (imágenes).
+  - Texto: Claude, con salida estructurada que se valida con Zod antes de usarla.
+  - Imágenes: un proveedor que acepte imágenes de referencia, para que los personajes salgan igual
+    en todas las viñetas (OpenAI u otro equivalente).
+- **Por qué:** cambiar de proveedor no toca ni el dominio ni los casos de uso. En los tests se usan
+  dobles de los puertos y no se gasta nada.
+- **Pendiente:** confirmar modelos concretos y precio por imagen antes de la fase de storyboard.
+
+### ADR-006 · Enlaces de hoja de rodaje
+- **Decisión:** cada persona recibe un enlace con un token aleatorio de 128 bits. En la base de
+  datos se guarda solo su hash. El enlace caduca después de la última jornada y se puede revocar.
+- **Por qué:** la hoja se ve sin cuenta (RF-11), así que el token es la única barrera. No debe
+  poder adivinarse ni servir si alguien roba la base de datos.
+- **Acceso:** la ruta pública de la hoja lee en servidor y devuelve solo los datos de esa persona.
+
+### ADR-007 · Trabajos largos en segundo plano
+- **Decisión:** el desglose y la generación de imágenes se registran como trabajos (`jobs`) y se
+  procesan por partes (escena a escena). La interfaz consulta el progreso.
+- **Por qué:** un guion de 30 páginas o diez viñetas no caben en una sola petición con los límites
+  de tiempo de las funciones de Vercel, y el usuario tiene que ver que avanza (RNF-01).
+
+---
+
+## 3. Modelo de datos
+
+```mermaid
+erDiagram
+  projects ||--o| scripts : tiene
+  projects ||--o{ scenes : tiene
+  projects ||--o{ characters : tiene
+  projects ||--o{ sets : tiene
+  projects ||--o{ places : tiene
+  projects ||--o{ needs : tiene
+  projects ||--o{ shooting_days : tiene
+  projects ||--o{ crew_members : tiene
+  sets }o--o| places : "se rueda en"
+  scenes }o--|| sets : ocurre
+  scenes }o--o{ characters : aparecen
+  needs }o--|| scenes : "sale de"
+  shooting_days ||--o{ day_scenes : contiene
+  crew_members ||--o{ call_links : recibe
+  scenes ||--o{ shots : tiene
+  characters ||--o| character_designs : tiene
+  shots ||--o| storyboard_frames : tiene
+```
+
+- `sets`: localizaciones tal como las nombra el guion ("CASA DE ANA - COCINA").
+- `places`: sitios reales con dirección y coordenadas. Varios `sets` pueden apuntar al mismo `place`.
+- `needs`: categoría, descripción, origen (`explicita` o `sugerida`), estado, responsable y la frase
+  del guion de la que sale.
+- Además: `jobs` (trabajos en segundo plano) y `usage_counters` (límites de IA por usuario y día).
+- Todas las tablas llevan `project_id` y RLS: solo el dueño del proyecto lee y escribe.
+
+---
+
+## 4. Seguridad
+
+| Riesgo | Medida |
+|---|---|
+| Acceso a proyectos ajenos | RLS en todas las tablas + test de acceso cruzado (RNF-06) |
+| Subida de ficheros | Tipo comprobado por contenido (no por extensión), máximo 5 MB y 40 páginas |
+| Inyección de prompt en el guion (OWASP LLM01) | El guion va como dato delimitado, la IA no tiene herramientas, la salida se valida con Zod y nada de lo que devuelve se ejecuta |
+| Consumo sin límites (OWASP LLM10) | Cuenta obligatoria para usar IA, contador diario por usuario y demo pregenerada |
+| Fuga de claves | Claves solo en servidor, `.env.local` fuera del repo, `.env.example` documentado (RNF-05) |
+| Enlaces de hoja | Token de 128 bits, hash en BD, caducidad y revocación (ADR-006) |
+| Datos del equipo | Solo nombre, rol y contacto opcional. Aviso de privacidad |
+
+---
+
+## 5. Estrategia de tests
+
+| Nivel | Qué | Herramienta |
+|---|---|---|
+| Unitarios | Dominio completo: lector de Fountain, octavos, plan, necesidades por regla, avisos. **100 %** | Vitest |
+| Integración | Casos de uso con dobles de los puertos. RLS contra Supabase local | Vitest |
+| Extremo a extremo | Flujo de la demo y hoja de rodaje en móvil | Playwright |
+| IA | Guiones de prueba con desglose correcto conocido para medir aciertos | Vitest + fixtures |
+
+---
+
+## 6. Orden de construcción (MVP)
+
+1. **Dominio:** lector de Fountain, octavos y propuesta de plan, con tests.
+2. Proyecto en Supabase: esquema, RLS y autenticación.
+3. Caso de uso **DesglosarGuion** con el puerto `ScriptAnalyzer` y su adaptador de Claude.
+4. Pantallas: desglose, localizaciones y necesidades.
+5. Plan de rodaje: propuesta, ajuste y aterrizaje (fechas, horarios, direcciones).
+6. Hojas de rodaje por persona con enlaces seguros.
+7. Demo con un corto de ejemplo, despliegue y CI.
