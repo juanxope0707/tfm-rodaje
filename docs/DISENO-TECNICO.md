@@ -145,6 +145,18 @@ src/
   se puede llamar.
 - **Por qué:** quien entra quiere seguir con su rodaje o empezar otro; la demo sigue a un clic.
 
+### ADR-011 · Prototipo navegable antes de construir cada sección
+- **Decisión:** el proyecto de ejemplo es un espacio de trabajo completo (resumen, guion marcado,
+  desglose por departamentos, plan en tiras, localizaciones, reparto y equipo, hojas de rodaje y
+  storyboard) con datos escritos a mano en `content/ejemplo-produccion.ts`. Se aprueba así cómo se
+  ve y cómo se usa; después cada sección se construye de verdad (dominio con TDD, IA detrás de
+  puertos, Supabase) y los proyectos guardados usan las mismas pantallas.
+- **Plan en tiras:** colores del plan de rodaje clásico (interior día blanco, exterior día amarillo,
+  interior noche azul, exterior noche verde) y números de reparto. Se arrastran entre jornadas o se
+  mueven con un selector, que es la alternativa accesible al arrastre.
+- **Por qué:** la primera versión resolvía bien el cálculo pero no parecía una herramienta de
+  producción. Ver las pantallas antes evita construir lo que no sirve.
+
 ---
 
 ## 3. Modelo de datos
