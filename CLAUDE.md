@@ -57,6 +57,9 @@ npm run check:rls       # prueba de aislamiento entre dos usuarios contra la bas
 
 ## Convenciones
 
+- **Commits con sentido.** El historial lo puede revisar el tribunal: un commit por bloque terminado
+  (una funcionalidad, una pantalla, una decisión), nunca por un botón o un color.
+
 - Interfaz y textos de usuario en español. Código y commits en inglés, salvo el dominio del cine.
 - Sin emojis en la UI: iconos SVG.
 - Secretos en `.env.local`, documentados en `.env.example`.

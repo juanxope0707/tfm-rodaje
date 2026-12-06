@@ -103,6 +103,21 @@ src/
 - **Por qué:** un guion de 30 páginas o diez viñetas no caben en una sola petición con los límites
   de tiempo de las funciones de Vercel, y el usuario tiene que ver que avanza (RNF-01).
 
+### ADR-008 · Sistema visual: cristal líquido con los colores de Juan Paraíso
+- **Decisión:** superficies de cristal translúcido (desenfoque, saturación y brillo en el canto)
+  sobre un fondo fijo de manchas cian y azul. Paleta del logo de Juan Paraíso: degradado
+  `#00BEFF` → `#0080FF`. Modo claro y oscuro con los mismos tokens CSS; claro luminoso sobre un
+  lienzo gris azulado y oscuro sobrio, casi opaco, con el color solo en la acción principal, la
+  pestaña activa y los estados. Tipografía única: Plus Jakarta Sans. Sin librería de componentes:
+  las piezas son pocas y propias (Tailwind 4 + utilidades `superficie`, `vidrio`, `vidrio-acento`).
+- **Logo:** claqueta abierta cuyo cuerpo es una página de guion, en SVG propio sobre el mismo
+  degradado (`components/logo.tsx` y `app/icon.svg` para la pestaña). Vectorial: nítido de 16 px
+  a cualquier tamaño y sin dependencias.
+- **Tema sin parpadeo:** un script en línea en `<head>` pone la clase `dark` antes de pintar, a
+  partir de `localStorage` o de la preferencia del sistema (guía de Next 16, *Preventing flash*).
+- **Por qué:** una sola definición de tokens hace que cada pantalla nueva salga ya en el estilo, y
+  el modo oscuro es el habitual en posproducción y rodaje nocturno.
+
 ---
 
 ## 3. Modelo de datos

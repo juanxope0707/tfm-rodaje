@@ -1,26 +1,271 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Modo oscuro por clase en <html> (la pone el script del layout antes de pintar). ADR-008 */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-marca: var(--marca);
+  --color-marca-2: var(--marca-2);
+  --color-dia: var(--dia);
+  --color-noche: var(--noche);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Modo claro ───────────────────────────────────────────────────────────── */
+:root {
+  /* Marca: degradado del logo de Juan Paraíso (#00BEFF → #0080FF), algo más profundo en claro
+     para que el texto blanco encima se lea. */
+  --marca: #0074e0;
+  --marca-2: #00a3f5;
+  --degradado-marca: linear-gradient(135deg, #00beff 0%, #0080ff 100%);
+  --degradado-boton: linear-gradient(135deg, #0093eb 0%, #005ae0 100%);
+  --degradado-texto: linear-gradient(135deg, #00a3f5 0%, #0060e8 100%);
+  --boton-texto: #ffffff;
+
+  /* Cristal: sobrio y luminoso */
+  --vidrio-fondo: rgb(255 255 255 / 0.42);
+  --vidrio-borde: rgb(255 255 255 / 0.72);
+  --vidrio-blur: 32px;
+  --vidrio-saturar: 170%;
+  --vidrio-radio: 18px;
+  --vidrio-brillo: inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+  --vidrio-sombra: 0 8px 22px -14px rgb(16 42 82 / 0.32);
+  --vidrio-hover: rgb(255 255 255 / 0.64);
+
+  /* Fondo: lienzo gris azulado y manchas cian y azul */
+  --lienzo: #e7eef7;
+  --mancha-1: rgb(0 190 255 / 0.4);
+  --mancha-2: rgb(0 128 255 / 0.26);
+  --mancha-3: rgb(0 160 255 / 0.24);
+  --mancha-4: rgb(99 102 241 / 0.12);
+
+  --background: var(--lienzo);
+  --foreground: #0b1a2e;
+  --muted-foreground: #46566d;
+  --border: rgb(16 42 82 / 0.12);
+
+  /* Luz de la escena */
+  --dia: #b45309;
+  --dia-fondo: rgb(245 158 11 / 0.16);
+  --noche: #4338ca;
+  --noche-fondo: rgb(99 102 241 / 0.14);
+
+  color-scheme: light;
+}
+
+/* ── Modo oscuro ──────────────────────────────────────────────────────────── */
+.dark {
+  --marca: #33c8ff;
+  --marca-2: #4d9fff;
+  --degradado-boton: linear-gradient(135deg, #00beff 0%, #0080ff 100%);
+  --degradado-texto: linear-gradient(135deg, #33cbff 0%, #4d9fff 100%);
+  --boton-texto: #021526;
+
+  /* Sobrio: casi opaco y sin saturar, para que los paneles no se tiñan del fondo */
+  --vidrio-fondo: rgb(13 22 38 / 0.72);
+  --vidrio-borde: rgb(255 255 255 / 0.08);
+  --vidrio-saturar: 115%;
+  --vidrio-brillo: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --vidrio-sombra: 0 8px 20px -14px rgb(0 0 0 / 0.7);
+  --vidrio-hover: rgb(24 36 58 / 0.85);
+
+  --lienzo: #070d18;
+  --mancha-1: rgb(0 190 255 / 0.1);
+  --mancha-2: rgb(0 128 255 / 0.09);
+  --mancha-3: rgb(0 160 255 / 0.06);
+  --mancha-4: rgb(99 102 241 / 0.04);
+
+  --foreground: #eef4fb;
+  --muted-foreground: #a3b2c7;
+  --border: rgb(255 255 255 / 0.09);
+
+  --dia: #fbbf24;
+  --dia-fondo: rgb(251 191 36 / 0.12);
+  --noche: #a5b4fc;
+  --noche-fondo: rgb(129 140 248 / 0.16);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html { scroll-behavior: auto; }
+  /* En el ordenador, un punto más compacto; en el móvil se queda a 16 px */
+  @media (min-width: 768px) { html { font-size: 15px; } }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* La variable de la fuente vive en <body>: se usa aquí directamente */
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+
+  :focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--foreground) 14%, transparent); border-radius: 99px; }
+}
+
+/* ── Utilidades del cristal ───────────────────────────────────────────────── */
+
+@utility fondo-vidrio {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 55vh at 6% -6%, var(--mancha-1), transparent 70%),
+    radial-gradient(50vw 50vh at 96% 6%, var(--mancha-2), transparent 70%),
+    radial-gradient(55vw 55vh at 78% 104%, var(--mancha-3), transparent 70%),
+    radial-gradient(42vw 42vh at -2% 96%, var(--mancha-4), transparent 70%),
+    var(--lienzo);
+}
+
+@utility superficie {
+  background-color: var(--vidrio-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(var(--vidrio-saturar));
+  backdrop-filter: blur(var(--vidrio-blur)) saturate(var(--vidrio-saturar));
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--vidrio-radio);
+  box-shadow: var(--vidrio-brillo), var(--vidrio-sombra);
+}
+
+@utility vidrio {
+  background-color: var(--vidrio-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(var(--vidrio-saturar));
+  backdrop-filter: blur(var(--vidrio-blur)) saturate(var(--vidrio-saturar));
+  border: 1px solid var(--vidrio-borde);
+  border-radius: calc(var(--vidrio-radio) + 4px);
+  box-shadow: var(--vidrio-brillo), var(--vidrio-sombra);
+}
+
+/* Tarjeta destacada con el degradado del logo */
+@utility vidrio-acento {
+  color: #ffffff;
+  background-image: linear-gradient(140deg, rgb(0 160 240 / 0.9), rgb(0 96 230 / 0.9));
+  -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(170%);
+  backdrop-filter: blur(var(--vidrio-blur)) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: calc(var(--vidrio-radio) + 4px);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.3), 0 12px 26px -14px rgb(0 110 240 / 0.6);
+}
+
+@utility pildora-vidrio {
+  background-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 6px 18px -10px rgb(16 42 82 / 0.3);
+}
+
+/* Botón principal: píldora con el degradado de la marca */
+@utility boton-marca {
+  color: var(--boton-texto);
+  background-image: var(--degradado-boton);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.35), 0 10px 22px -12px rgb(0 110 240 / 0.7);
+  transition: filter 0.15s;
+  &:hover { filter: brightness(1.07); }
+}
+
+/* Pestañas: <div role="tablist" class="carril"><button class="pestana" aria-selected> */
+@utility carril {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.45);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.85), 0 6px 16px -12px rgb(16 42 82 / 0.3);
+  scrollbar-width: none;
+}
+@utility pestana {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding-inline: 0.95rem;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--foreground) 74%, transparent);
+  transition: background-color 0.15s, color 0.15s;
+  &:hover { color: var(--foreground); background-color: rgb(255 255 255 / 0.45); }
+  &:is([aria-current='page'], [aria-selected='true']) {
+    color: var(--foreground);
+    font-weight: 600;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgb(16 42 82 / 0.12), 0 4px 10px -6px rgb(16 42 82 / 0.25);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility titular {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@utility texto-marca {
+  background-image: var(--degradado-texto);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@utility aparecer {
+  animation: aparecer 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--retraso, 0ms);
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/* ── CSS sin capa: gana a las utilidades ──────────────────────────────────── */
+
+.dark .pildora-vidrio {
+  background-color: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
+}
+.dark .carril {
+  background-color: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
+}
+.dark .pestana:hover { background-color: rgb(255 255 255 / 0.06); }
+.dark .pestana:is([aria-current='page'], [aria-selected='true']) {
+  background-color: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
+}
+.dark .vidrio-acento {
+  background-image: linear-gradient(140deg, rgb(0 150 220 / 0.5), rgb(0 90 220 / 0.48));
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.12), 0 10px 24px -16px rgb(0 0 0 / 0.8);
+}
+
+a.superficie:hover, button.superficie:hover { background-color: var(--vidrio-hover); }
+
+/* Cristal dentro de cristal: sin volver a desenfocar */
+:is(.superficie, .vidrio) .superficie {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.7);
+}
+.dark :is(.superficie, .vidrio) .superficie {
+  background-color: rgb(255 255 255 / 0.035);
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow: none;
 }
