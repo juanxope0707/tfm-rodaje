@@ -89,6 +89,24 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede enlazar la localización de A en su proyecto' || E'\n';
 
+  -- Crear un proyecto con su desglose de una vez (create_project_with_breakdown)
+  select public.create_project_with_breakdown(
+    'Corto de B', 'corto.fountain', E'INT. BAR - NOCHE\n\nEntra.\n', '{"autor":"B"}'::jsonb,
+    array['BAR'],
+    '[{"name":"BAR - BARRA","place":"BAR"}]'::jsonb,
+    array['LUIS'],
+    '[{"order":1,"number":null,"heading":"INT. BAR - BARRA - NOCHE","int_ext":"INT","time_of_day":"NOCHE","set":"BAR - BARRA","eighths":2,"elements":[{"kind":"action","text":"Entra."}],"characters":["LUIS"]}]'::jsonb
+  ) into pb;
+  select count(*) into n
+  from public.projects p
+  join public.scripts s on s.project_id = p.id and s.source like 'INT. BAR%'
+  join public.scenes sc on sc.project_id = p.id
+  join public.sets st on st.id = sc.set_id
+  join public.places pl on pl.id = st.place_id and pl.name = 'BAR'
+  join public.scene_characters scc on scc.scene_id = sc.id
+  where p.id = pb and p.owner_id = b;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'B guarda un proyecto con su desglose y es suyo' || E'\n';
+
   select public.is_project_owner(pa) into q1;
   report := report || case when not q1 then 'OK    ' else 'FALLO ' end || 'is_project_owner dice que B no es dueño de A' || E'\n';
 
@@ -126,6 +144,13 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'Sin sesión no se consume cupo' || E'\n';
 
+  failed := false;
+  begin
+    perform public.create_project_with_breakdown('x', 'x.fountain', 'x', '{}'::jsonb, array[]::text[], '[]'::jsonb, array[]::text[], '[]'::jsonb);
+  exception when insufficient_privilege then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'Sin sesión no se crean proyectos' || E'\n';
+
   -- ---------------------------------------------------------------- A sigue intacto
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   perform set_config('role', 'authenticated', true);
@@ -135,6 +160,9 @@ begin
 
   select count(*) into n from public.scenes where project_id = pa;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A conserva solo su escena' || E'\n';
+
+  select count(*) into n from public.projects;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A no ve los proyectos de B' || E'\n';
 
   raise exception using message = 'INFORME RLS' || E'\n' || report;
 end;

@@ -118,6 +118,33 @@ src/
 - **Por qué:** una sola definición de tokens hace que cada pantalla nueva salga ya en el estilo, y
   el modo oscuro es el habitual en posproducción y rodaje nocturno.
 
+### ADR-009 · La demo funciona sin variables de entorno
+- **Decisión:** la demo (RF-17) se calcula en el servidor con las funciones puras del dominio a
+  partir de un guion de ejemplo propio incluido en el repositorio. No llama a Supabase ni a la IA.
+- **Por qué:** quien clone el repositorio ve la app funcionando con `npm run dev` y nada más, y la
+  demo pública no gasta cupo de IA. Lo que necesita IA (necesidades sugeridas, storyboard) se
+  añadirá a la demo como datos generados una vez y guardados.
+
+### ADR-010 · El inicio es el selector de proyectos; cuenta con correo y contraseña
+- **Decisión:** la página de inicio no es una portada: es la lista de proyectos. Primero la tarjeta
+  «Nuevo proyecto» (subir el guion o pegarlo), luego los proyectos del usuario y al final el corto
+  de ejemplo. El ejemplo es una tarjeta más y se abre en `/proyectos/ejemplo` con la misma ficha que
+  un proyecto guardado (componente `FichaProyecto`), sin cuenta (ADR-009). Sin sesión, la lista
+  solo tiene «Nuevo proyecto» y el ejemplo; la cuenta se pide al crear el primer proyecto.
+- **Acceso:** Supabase Auth con correo y contraseña (mínimo 8 caracteres). El proxy refresca la
+  sesión y manda `/proyectos/*` a `/entrar?siguiente=…`; cada acción de servidor vuelve a comprobar
+  la sesión junto a los datos, porque el proxy no es la única barrera. El destino `siguiente` solo
+  admite rutas internas (sin redirecciones abiertas) y los errores de acceso son genéricos.
+- **Sin confirmar el correo, de momento:** el plan gratuito de Supabase envía 2 correos por hora y
+  bloquearía al tribunal. Antes de abrir la app al público se activa la confirmación con un SMTP
+  propio (riesgo anotado en la sección 4).
+- **Guardar de una vez:** el proyecto, el guion y su desglose (lugares, localizaciones, personajes y
+  escenas) se guardan con una sola función `create_project_with_breakdown`, en una transacción y
+  con `security invoker`: se aplica la RLS del usuario y no queda nunca un proyecto a medias.
+  `npm run check:rls` comprueba que el proyecto queda a nombre de quien lo crea y que sin sesión no
+  se puede llamar.
+- **Por qué:** quien entra quiere seguir con su rodaje o empezar otro; la demo sigue a un clic.
+
 ---
 
 ## 3. Modelo de datos
@@ -157,7 +184,8 @@ erDiagram
 | Riesgo | Medida |
 |---|---|
 | Acceso a proyectos ajenos | RLS en todas las tablas + test de acceso cruzado (RNF-06) |
-| Subida de ficheros | Tipo comprobado por contenido (no por extensión), máximo 5 MB y 40 páginas |
+| Subida de ficheros | Tipo comprobado por contenido (texto UTF-8 sin bytes binarios), no solo por extensión. Fountain: máximo 1 MB. PDF (cuando llegue): 5 MB y 40 páginas |
+| Cuentas sin confirmar el correo | Aceptado en desarrollo (ADR-010). Antes de abrir al público: confirmación con SMTP propio y límite de altas |
 | Inyección de prompt en el guion (OWASP LLM01) | El guion va como dato delimitado, la IA no tiene herramientas, la salida se valida con Zod y nada de lo que devuelve se ejecuta |
 | Consumo sin límites (OWASP LLM10) | Cuenta obligatoria para usar IA, contador diario por usuario y demo pregenerada |
 | Fuga de claves | Claves solo en servidor, `.env.local` fuera del repo, `.env.example` documentado (RNF-05) |
