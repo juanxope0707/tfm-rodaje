@@ -84,11 +84,16 @@ src/
 ### ADR-005 · Proveedores de IA detrás de puertos
 - **Decisión:** dos puertos, `ScriptAnalyzer` (texto) e `ImageGenerator` (imágenes).
   - Texto: Claude, con salida estructurada que se valida con Zod antes de usarla.
-  - Imágenes: un proveedor que acepte imágenes de referencia, para que los personajes salgan igual
-    en todas las viñetas (OpenAI u otro equivalente).
+  - Imágenes: `GeneradorImagenes` (`src/application/storyboard.ts`) con dos adaptadores, OpenAI
+    (`gpt-image-1`) y Gemini (`gemini-2.5-flash-image`), los dos con imágenes de referencia. Primero se
+    dibuja una ficha por personaje y luego cada viñeta lleva las fichas de quien sale, para que los
+    personajes se parezcan en todas. Los modelos se cambian con `OPENAI_IMAGE_MODEL` y `GEMINI_IMAGE_MODEL`.
+  - Si el proveedor rechaza o falla, la viñeta guarda el motivo y se enseña (RF-16); el resto sigue.
+  - El storyboard del proyecto de ejemplo se dibuja una vez con `npm run storyboard:ejemplo` y las
+    imágenes se sirven como ficheros estáticos: visitar el ejemplo no gasta nada.
 - **Por qué:** cambiar de proveedor no toca ni el dominio ni los casos de uso. En los tests se usan
   dobles de los puertos y no se gasta nada.
-- **Pendiente:** confirmar modelos concretos y precio por imagen antes de la fase de storyboard.
+- **Pendiente:** confirmar el precio por imagen de cada proveedor al usarlo en proyectos reales.
 
 ### ADR-006 · Enlaces de hoja de rodaje
 - **Decisión:** cada persona recibe un enlace con un token aleatorio de 128 bits. En la base de

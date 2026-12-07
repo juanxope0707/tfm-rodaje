@@ -12,7 +12,8 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "supabase": "dotenv -o -e .env.supabase -- supabase",
-    "check:rls": "node scripts/rls-check.mjs"
+    "check:rls": "node scripts/rls-check.mjs",
+    "storyboard:ejemplo": "dotenv -e .env.local -- tsx scripts/generar-storyboard.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
