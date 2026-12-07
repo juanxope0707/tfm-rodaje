@@ -2,7 +2,7 @@ import { Clapperboard, FilePlus2 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { dias, paginas } from "@/components/chips";
-import { DEMO } from "@/content/demo";
+import { EJEMPLOS, rutaEjemplo } from "@/content/ejemplos";
 import { RepositorioProyectosSupabase } from "@/infrastructure/supabase/repositorio-proyectos";
 import { usuarioActual } from "@/infrastructure/supabase/servidor";
 
@@ -39,14 +39,17 @@ export default function Inicio() {
           <MisProyectos />
         </Suspense>
 
-        <li>
-          <TarjetaProyecto
-            href="/proyectos/ejemplo"
-            titulo={DEMO.title}
-            detalle={`${DEMO.scenes.length} escenas · ${paginas(DEMO.totalEighths)} · ${dias(DEMO.schedule.length)}`}
-            etiqueta="Ejemplo"
-          />
-        </li>
+        {EJEMPLOS.map(({ slug, analisis }, i) => (
+          <li key={slug}>
+            <TarjetaProyecto
+              href={rutaEjemplo(slug)}
+              titulo={analisis.title}
+              detalle={`${analisis.scenes.length} escenas · ${paginas(analisis.totalEighths)} · ${dias(analisis.schedule.length)}`}
+              etiqueta="Ejemplo"
+              retraso={40 + i * 40}
+            />
+          </li>
+        ))}
       </ul>
     </div>
   );

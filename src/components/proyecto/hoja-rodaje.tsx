@@ -4,14 +4,15 @@ import { Link2, Printer } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { paginas } from "@/components/chips";
-import { DEMO } from "@/content/demo";
-import { DEPARTAMENTOS, EQUIPO, JORNADAS, REPARTO, type Departamento } from "@/content/ejemplo-produccion";
-import { citacionDe, fechaDe, horaMas, horarioDe, necesidadesDe, numeroReparto, repartoDe, sitioReal } from "./datos-ejemplo";
+import { DEPARTAMENTOS, type Departamento } from "@/content/ejemplos/tipos";
+import { consultas, fechaDe, horaMas } from "./datos-ejemplo";
 
 const TODOS = "todos";
 
 /** Hoja de rodaje de una jornada. "Ver como" la recorta a lo que necesita cada intérprete. */
-export function HojaRodaje() {
+export function HojaRodaje({ slug }: { slug: string }) {
+  const { proyecto, citacionDe, horarioDe, necesidadesDe, numeroReparto, repartoDe, sitioReal } = consultas(slug);
+  const { analisis: DEMO, equipo: EQUIPO, jornadas: JORNADAS, reparto: REPARTO } = proyecto;
   const params = useSearchParams();
   const pedida = Number(params.get("jornada"));
   const [numero, setNumero] = useState(DEMO.schedule.some((d) => d.number === pedida) ? pedida : 1);
@@ -111,8 +112,12 @@ export function HojaRodaje() {
             <dd className="font-semibold">{datos.amanecer}</dd>
             <dt className="text-[#64748b]">Atardecer</dt>
             <dd className="font-semibold">{datos.atardecer}</dd>
-            <dt className="text-[#64748b]">Bajamar</dt>
-            <dd className="font-semibold">{datos.bajamar}</dd>
+            {datos.bajamar && (
+              <>
+                <dt className="text-[#64748b]">Bajamar</dt>
+                <dd className="font-semibold">{datos.bajamar}</dd>
+              </>
+            )}
             <dt className="text-[#64748b]">Dirección</dt>
             <dd className="font-semibold">{EQUIPO[0].nombre}</dd>
           </dl>

@@ -176,8 +176,9 @@ Como filmmaker, quiero un storyboard sencillo de cada escena para explicarla al 
 
 **RF-17 Demo sin cuenta** · Must
 Como visitante, quiero ver el valor antes de registrarme.
-- DADO que entro por primera vez, ENTONCES veo un corto de ejemplo ya procesado (desglose, plan,
-  necesidades, hojas y storyboard) sin iniciar sesión.
+- DADO que entro por primera vez, ENTONCES veo dos cortos de ejemplo ya procesados (desglose, plan,
+  necesidades, presupuesto, hojas y storyboard) sin iniciar sesión.
+- DADO que marco algo en un ejemplo, ENTONCES se queda guardado en mi navegador solo para ese ejemplo.
 
 **RF-18 Cuenta para usar la IA** · Must
 Como organizador, quiero crear mi cuenta para guardar mis proyectos.

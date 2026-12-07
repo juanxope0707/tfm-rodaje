@@ -1,16 +1,19 @@
 import { AlertTriangle, ArrowRight, Clock, MapPin, Moon, Sparkles, Sun } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { dias, paginas } from "@/components/chips";
 import { fechaDe } from "@/components/proyecto/datos-ejemplo";
-import { DEMO } from "@/content/demo";
-import { AVISOS_GUION, DEPARTAMENTOS, JORNADAS, NECESIDADES, SITIOS, type Departamento } from "@/content/ejemplo-produccion";
+import { rutaEjemplo } from "@/content/ejemplos";
+import { DEPARTAMENTOS, type Departamento } from "@/content/ejemplos/tipos";
+import { ejemploDe, tituloDe } from "./ejemplo";
 
-export const metadata: Metadata = { title: `${DEMO.title} · Resumen` };
+export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]">) {
+  return tituloDe(params, "Resumen");
+}
 
-const BASE = "/proyectos/ejemplo";
-
-export default function Resumen() {
+export default async function Resumen({ params }: PageProps<"/proyectos/ejemplo/[slug]">) {
+  const { proyecto } = await ejemploDe(params);
+  const { analisis: DEMO, avisosGuion: AVISOS_GUION, jornadas: JORNADAS, necesidades: NECESIDADES, sitios: SITIOS } = proyecto;
+  const BASE = rutaEjemplo(proyecto.slug);
   const conseguidas = NECESIDADES.filter((n) => n.estado === "conseguido").length;
   const sugeridas = NECESIDADES.filter((n) => n.origen === "ia").length;
   const cifras = [

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { paginas } from "@/components/chips";
-import { ESCENAS, jornadaDe, repartoDe } from "@/components/proyecto/datos-ejemplo";
-import { DEMO } from "@/content/demo";
-import { EQUIPO, REPARTO, type MiembroEquipo } from "@/content/ejemplo-produccion";
+import type { MiembroEquipo } from "@/content/ejemplos/tipos";
+import { ejemploDe, tituloDe } from "../ejemplo";
 
-export const metadata: Metadata = { title: `${DEMO.title} · Reparto y equipo` };
+export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/equipo">) {
+  return tituloDe(params, "Reparto y equipo");
+}
 
 function iniciales(nombre: string): string {
   return nombre
@@ -14,8 +14,10 @@ function iniciales(nombre: string): string {
     .join("");
 }
 
-export default function Equipo() {
-  const areas = [...new Set(EQUIPO.map((m) => m.area))] as MiembroEquipo["area"][];
+export default async function Equipo({ params }: PageProps<"/proyectos/ejemplo/[slug]/equipo">) {
+  const { proyecto, escenas, jornadaDe, repartoDe } = await ejemploDe(params);
+  const { equipo, reparto } = proyecto;
+  const areas = [...new Set(equipo.map((m) => m.area))] as MiembroEquipo["area"][];
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="reparto" className="aparecer vidrio overflow-hidden">
@@ -36,10 +38,10 @@ export default function Equipo() {
               </tr>
             </thead>
             <tbody>
-              {REPARTO.map((r) => {
-                const escenas = ESCENAS.filter((e) => repartoDe(e.id).includes(r.personaje));
-                const octavos = escenas.reduce((t, e) => t + e.eighths, 0);
-                const jornadas = [...new Set(escenas.map((e) => jornadaDe(e.id)))].filter(Boolean).sort();
+              {reparto.map((r) => {
+                const suyas = escenas.filter((e) => repartoDe(e.id).includes(r.personaje));
+                const octavos = suyas.reduce((t, e) => t + e.eighths, 0);
+                const jornadas = [...new Set(suyas.map((e) => jornadaDe(e.id)))].filter(Boolean).sort();
                 return (
                   <tr key={r.numero} className="border-b border-border last:border-b-0">
                     <td className="px-5 py-3">
@@ -49,7 +51,7 @@ export default function Equipo() {
                     </td>
                     <td className="titular px-3 py-3">{r.personaje}</td>
                     <td className="px-3 py-3">{r.nombre}</td>
-                    <td className="px-3 py-3">{escenas.length}</td>
+                    <td className="px-3 py-3">{suyas.length}</td>
                     <td className="px-3 py-3">{paginas(octavos)}</td>
                     <td className="px-3 py-3">{jornadas.join(" y ")}</td>
                     <td className="px-5 py-3 text-muted-foreground">{r.preparacion} min</td>
@@ -70,7 +72,7 @@ export default function Equipo() {
             <div key={area} className="superficie flex flex-col gap-2.5 p-4">
               <p className="text-[12px] font-bold uppercase tracking-wide text-muted-foreground">{area}</p>
               <ul className="flex flex-col gap-2">
-                {EQUIPO.filter((m) => m.area === area).map((m) => (
+                {equipo.filter((m) => m.area === area).map((m) => (
                   <li key={m.nombre} className="flex items-center gap-3">
                     <span
                       aria-hidden

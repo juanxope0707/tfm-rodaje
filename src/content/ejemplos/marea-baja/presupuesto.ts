@@ -1,30 +1,13 @@
-import { DEMO } from "./demo";
-import { APARICIONES, EQUIPO, NECESIDADES, REPARTO, type Departamento } from "./ejemplo-produccion";
+import type { Capitulo, Departamento, LineaPresupuesto } from "../tipos";
+import { ANALISIS as DEMO } from "./analisis";
+import { APARICIONES, EQUIPO, NECESIDADES, REPARTO } from "./produccion";
 
 /**
- * Presupuesto del proyecto de ejemplo (prototipo, ADR-011), por capítulos como un presupuesto de
+ * Presupuesto de "Marea baja" (prototipo, ADR-011), por capítulos como un presupuesto de
  * cortometraje. Las cantidades salen del plan y del desglose: jornadas, días de cada intérprete,
  * figuración de las escenas de cada jornada y coste de cada necesidad. Los precios son
  * orientativos de un corto de bajo presupuesto con agua, noche y menores.
  */
-
-export interface LineaPresupuesto {
-  id: string;
-  concepto: string;
-  /** De dónde sale la línea, para poder rastrearla. */
-  origen?: string;
-  cantidad: number;
-  unidad: string;
-  precio: number;
-  /** Necesidad del desglose a la que corresponde, si la hay ("escena|texto"). */
-  necesidad?: string;
-}
-
-export interface Capitulo {
-  numero: number;
-  nombre: string;
-  lineas: LineaPresupuesto[];
-}
 
 const JORNADAS = DEMO.schedule.length;
 const ordenDe = (escenaId: string) => DEMO.scenes.find((e) => e.id === escenaId)?.order;

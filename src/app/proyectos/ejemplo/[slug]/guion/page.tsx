@@ -1,22 +1,21 @@
 import { Sparkles } from "lucide-react";
-import type { Metadata } from "next";
 import { Courier_Prime } from "next/font/google";
 import { breakdownScript } from "@/application/analizar-guion";
-import { necesidadesDe } from "@/components/proyecto/datos-ejemplo";
-import { DEMO } from "@/content/demo";
-import { DEPARTAMENTOS, NECESIDADES, type Departamento } from "@/content/ejemplo-produccion";
-import { GUION_EJEMPLO } from "@/content/guion-ejemplo";
+import { DEPARTAMENTOS, type Departamento, type Necesidad } from "@/content/ejemplos/tipos";
+import { ejemploDe, tituloDe } from "../ejemplo";
 
-export const metadata: Metadata = { title: `${DEMO.title} · Guion` };
+export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/guion">) {
+  return tituloDe(params, "Guion");
+}
 
 const courier = Courier_Prime({ weight: ["400", "700"], subsets: ["latin"] });
 
 type Marca = { inicio: number; fin: number; color: string; titulo: string };
 
 /** Parte el texto y marca cada frase de la que sale una necesidad, con el color de su departamento. */
-function marcar(texto: string, escenaId: string): React.ReactNode[] {
+function marcar(texto: string, necesidades: Necesidad[]): React.ReactNode[] {
   const marcas: Marca[] = [];
-  for (const n of necesidadesDe(escenaId)) {
+  for (const n of necesidades) {
     if (!n.cita) continue;
     const inicio = texto.indexOf(n.cita);
     if (inicio < 0) continue;
@@ -45,9 +44,10 @@ function marcar(texto: string, escenaId: string): React.ReactNode[] {
   return trozos;
 }
 
-export default function Guion() {
-  const guion = breakdownScript(GUION_EJEMPLO);
-  const usados = new Set(NECESIDADES.filter((n) => n.cita).map((n) => n.departamento));
+export default async function Guion({ params }: PageProps<"/proyectos/ejemplo/[slug]/guion">) {
+  const { proyecto, necesidadesDe } = await ejemploDe(params);
+  const guion = breakdownScript(proyecto.guion);
+  const usados = new Set(proyecto.necesidades.filter((n) => n.cita).map((n) => n.departamento));
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_240px]">
@@ -70,7 +70,7 @@ export default function Guion() {
               if (el.kind === "action") {
                 return (
                   <p key={i} className="mb-3 whitespace-pre-line">
-                    {marcar(el.text, s.id)}
+                    {marcar(el.text, necesidadesDe(s.id))}
                   </p>
                 );
               }

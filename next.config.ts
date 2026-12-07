@@ -5,7 +5,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [{ source: "/demo", destination: "/proyectos/ejemplo", permanent: true }];
+    // El primer proyecto de ejemplo es la puerta de entrada a la demo
+    return [
+      { source: "/demo", destination: "/proyectos/ejemplo/marea-baja", permanent: false },
+      { source: "/proyectos/ejemplo", destination: "/proyectos/ejemplo/marea-baja", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

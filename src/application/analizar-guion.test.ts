@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUION_TRANVIA } from "./__fixtures__/guion-tranvia";
+import { GUION_TRANVIA } from "@/content/ejemplos/el-ultimo-tranvia/guion";
 import { analyzeScript } from "./analizar-guion";
 
 describe("analyzeScript con el guion de la demo", () => {

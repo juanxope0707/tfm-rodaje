@@ -1,9 +1,8 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
-import { DEMO } from "@/content/demo";
-import { CAPITULOS, IMPREVISTOS, type LineaPresupuesto } from "@/content/ejemplo-presupuesto";
-import { NECESIDADES } from "@/content/ejemplo-produccion";
+import type { LineaPresupuesto } from "@/content/ejemplos/tipos";
+import { consultas } from "./datos-ejemplo";
 import { useConseguidas, useGuardado } from "./guardado-local";
 
 type Cambios = Record<string, { cantidad?: number; precio?: number }>;
@@ -16,9 +15,12 @@ const CAMPO =
   "h-8 w-full rounded-[8px] border border-transparent bg-transparent px-2 text-right tabular-nums outline-none transition hover:border-border focus:border-[var(--marca)] focus:bg-[var(--vidrio-fondo)]";
 
 /** Presupuesto por capítulos. Cantidades y precios se pueden cambiar y se guardan en el navegador. */
-export function TableroPresupuesto() {
-  const [cambios, guardar] = useGuardado<Cambios>("marea-baja:presupuesto", SIN_CAMBIOS);
-  const [conseguida] = useConseguidas();
+export function TableroPresupuesto({ slug }: { slug: string }) {
+  const { proyecto } = consultas(slug);
+  const { capitulos: CAPITULOS, imprevistos: IMPREVISTOS } = proyecto.presupuesto;
+  const NECESIDADES = proyecto.necesidades;
+  const [cambios, guardar] = useGuardado<Cambios>(`${slug}:presupuesto`, SIN_CAMBIOS);
+  const [conseguida] = useConseguidas(slug);
 
   const valor = (l: LineaPresupuesto) => ({
     cantidad: cambios[l.id]?.cantidad ?? l.cantidad,
@@ -53,7 +55,7 @@ export function TableroPresupuesto() {
   const cifras = [
     { etiqueta: "Total con imprevistos", valor: EUROS.format(total), destacada: true },
     { etiqueta: `Imprevistos (${IMPREVISTOS * 100} %)`, valor: EUROS.format(imprevistos) },
-    { etiqueta: "Coste por jornada", valor: EUROS.format(Math.round(total / DEMO.schedule.length)) },
+    { etiqueta: "Coste por jornada", valor: EUROS.format(Math.round(total / proyecto.analisis.schedule.length)) },
     { etiqueta: "Ya conseguido del desglose", valor: EUROS.format(conseguido) },
   ];
 

@@ -5,7 +5,7 @@
  * Está pensado para que el desglose tenga trabajo de verdad: dos menores, un perro, una barca en el
  * mar de noche, lluvia y viento, rocas con riesgo y dobles, una procesión con figuración y barcos.
  */
-export const GUION_EJEMPLO = `Título: Marea baja
+export const GUION_MAREA_BAJA = `Título: Marea baja
 Autor: Juan Paraíso
 Fecha: Diciembre de 2026
 

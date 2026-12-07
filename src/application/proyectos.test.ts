@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { OPCIONES_DEMO } from "@/content/demo";
+import { GUION_TRANVIA } from "@/content/ejemplos/el-ultimo-tranvia/guion";
+import { OPCIONES as OPCIONES_DEMO } from "@/content/ejemplos/marea-baja/analisis";
 import { analyzeScript } from "./analizar-guion";
-import { GUION_TRANVIA } from "./__fixtures__/guion-tranvia";
 import {
   analysisOf,
   createProjectFromScript,

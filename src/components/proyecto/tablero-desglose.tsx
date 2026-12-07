@@ -3,17 +3,19 @@
 import { Check, RotateCcw, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { ChipLuz, paginas } from "@/components/chips";
-import { DEPARTAMENTOS, NECESIDADES, type Departamento } from "@/content/ejemplo-produccion";
-import { ESCENAS, colorTira, jornadaDe, numeroReparto, repartoDe } from "./datos-ejemplo";
+import { DEPARTAMENTOS, type Departamento } from "@/content/ejemplos/tipos";
+import { colorTira, consultas } from "./datos-ejemplo";
 import { useConseguidas } from "./guardado-local";
 
 const ORDEN = Object.keys(DEPARTAMENTOS) as Departamento[];
 
 /** Hojas de desglose por escena, con filtro por departamento. Las casillas se guardan en el navegador. */
-export function TableroDesglose() {
+export function TableroDesglose({ slug }: { slug: string }) {
+  const { proyecto, escenas, jornadaDe, numeroReparto, repartoDe } = consultas(slug);
+  const NECESIDADES = proyecto.necesidades;
   const [filtro, setFiltro] = useState<Departamento | null>(null);
   const [soloPendientes, setSoloPendientes] = useState(false);
-  const [conseguida, alternar, reiniciar] = useConseguidas();
+  const [conseguida, alternar, reiniciar] = useConseguidas(slug);
 
   const visibles = NECESIDADES.filter(
     (n) => (!filtro || n.departamento === filtro) && (!soloPendientes || !conseguida(n)),
@@ -83,7 +85,7 @@ export function TableroDesglose() {
       </div>
 
       <ol className="flex flex-col gap-3">
-        {ESCENAS.map((e) => {
+        {escenas.map((e) => {
           const suyas = visibles.filter((n) => n.escenaId === e.id);
           const mostrarReparto = !filtro || filtro === "reparto";
           if (!suyas.length && filtro) return null;

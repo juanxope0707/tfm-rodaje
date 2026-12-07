@@ -1,16 +1,12 @@
 import { ImageOff, Sparkles } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import { ChipLuz } from "@/components/chips";
-import { ESCENAS } from "@/components/proyecto/datos-ejemplo";
-import { DEMO } from "@/content/demo";
-import { STORYBOARD, TIPOS_PLANO, type TipoPlano } from "@/content/ejemplo-produccion";
-import VINETAS from "@/content/storyboard-marea-baja.json";
+import { TIPOS_PLANO, type TipoPlano, type Vineta } from "@/content/ejemplos/tipos";
+import { ejemploDe, tituloDe } from "../ejemplo";
 
-type Vineta = { archivo: string } | { motivo: string };
-const DIBUJADAS: Record<string, Vineta | undefined> = VINETAS.vinetas;
-
-export const metadata: Metadata = { title: `${DEMO.title} · Storyboard` };
+export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/storyboard">) {
+  return tituloDe(params, "Storyboard");
+}
 
 const TRAZO = { fill: "none", stroke: "#334155", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -69,17 +65,20 @@ function Boceto({ tipo }: { tipo: TipoPlano }) {
   );
 }
 
-export default function Storyboard() {
+export default async function Storyboard({ params }: PageProps<"/proyectos/ejemplo/[slug]/storyboard">) {
+  const { proyecto, escenas } = await ejemploDe(params);
+  const { vinetas } = proyecto;
+  const dibujadas: Record<string, Vineta | undefined> = vinetas.vinetas;
   return (
     <div className="flex flex-col gap-5">
       <p className="flex items-start gap-2 text-[13.5px] text-muted-foreground">
         <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--marca)]" />
-        {VINETAS.proveedor
-          ? `Cada plano del guion dibujado a lápiz con ${VINETAS.proveedor}, con los mismos personajes en todas las viñetas.`
+        {vinetas.proveedor
+          ? `Cada plano del guion dibujado a lápiz con ${vinetas.proveedor}, con los mismos personajes en todas las viñetas.`
           : "Cada plano del guion, a la espera de dibujarse. Mientras tanto se ve un esquema según el tamaño del plano."}
       </p>
-      {ESCENAS.map((e) => {
-        const planos = STORYBOARD.filter((p) => p.escenaId === e.id);
+      {escenas.map((e) => {
+        const planos = proyecto.storyboard.filter((p) => p.escenaId === e.id);
         if (!planos.length) return null;
         return (
           <section key={e.id} aria-labelledby={`sb-${e.id}`} className="aparecer flex flex-col gap-3">
@@ -92,7 +91,7 @@ export default function Storyboard() {
             </div>
             <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {planos.map((p, i) => {
-                const vineta = DIBUJADAS[`${e.id}-${i + 1}`];
+                const vineta = dibujadas[`${e.id}-${i + 1}`];
                 return (
                 <li key={i} className="superficie flex flex-col overflow-hidden">
                   <div className="relative">

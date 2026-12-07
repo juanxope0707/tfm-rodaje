@@ -132,10 +132,9 @@ src/
 
 ### ADR-010 · El inicio es el selector de proyectos; cuenta con correo y contraseña
 - **Decisión:** la página de inicio no es una portada: es la lista de proyectos. Primero la tarjeta
-  «Nuevo proyecto» (subir el guion o pegarlo), luego los proyectos del usuario y al final el corto
-  de ejemplo. El ejemplo es una tarjeta más y se abre en `/proyectos/ejemplo` con la misma ficha que
-  un proyecto guardado (componente `FichaProyecto`), sin cuenta (ADR-009). Sin sesión, la lista
-  solo tiene «Nuevo proyecto» y el ejemplo; la cuenta se pide al crear el primer proyecto.
+  «Nuevo proyecto» (subir el guion o pegarlo), luego los proyectos del usuario y al final los cortos
+  de ejemplo (ADR-012). Cada ejemplo es una tarjeta más y se abre sin cuenta (ADR-009). Sin sesión,
+  la lista solo tiene «Nuevo proyecto» y los ejemplos; la cuenta se pide al crear el primer proyecto.
 - **Acceso:** Supabase Auth con correo y contraseña (mínimo 8 caracteres). El proxy refresca la
   sesión y manda `/proyectos/*` a `/entrar?siguiente=…`; cada acción de servidor vuelve a comprobar
   la sesión junto a los datos, porque el proxy no es la única barrera. El destino `siguiente` solo
@@ -153,7 +152,7 @@ src/
 ### ADR-011 · Prototipo navegable antes de construir cada sección
 - **Decisión:** el proyecto de ejemplo es un espacio de trabajo completo (resumen, guion marcado,
   desglose por departamentos, plan en tiras, localizaciones, reparto y equipo, hojas de rodaje y
-  storyboard) con datos escritos a mano en `content/ejemplo-produccion.ts`. Se aprueba así cómo se
+  storyboard) con datos escritos a mano en `src/content/ejemplos/<slug>/`. Se aprueba así cómo se
   ve y cómo se usa; después cada sección se construye de verdad (dominio con TDD, IA detrás de
   puertos, Supabase) y los proyectos guardados usan las mismas pantallas.
 - **Plan en tiras:** colores del plan de rodaje clásico (interior día blanco, exterior día amarillo,
@@ -161,6 +160,24 @@ src/
   mueven con un selector, que es la alternativa accesible al arrastre.
 - **Por qué:** la primera versión resolvía bien el cálculo pero no parecía una herramienta de
   producción. Ver las pantallas antes evita construir lo que no sirve.
+
+### ADR-012 · Dos proyectos de ejemplo con los datos separados por proyecto
+- **Decisión:** hay dos ejemplos, «Marea baja» (corto grande: menores, un perro, agua y noche) y
+  «El último tranvía» (corto pequeño: tres intérpretes y un tranvía prestado). Cada uno vive en
+  `src/content/ejemplos/<slug>/` (guion, análisis, producción, presupuesto, personajes y viñetas) y
+  se describe con el tipo `ProyectoEjemplo`. Las pantallas no importan datos de un ejemplo concreto:
+  reciben el slug y piden sus consultas a `consultas(slug)`.
+- **Rutas:** `/proyectos/ejemplo/[slug]`, con `generateStaticParams` en el layout: los dos se
+  construyen enteros al compilar y un slug que no existe da 404. `/demo` y `/proyectos/ejemplo`
+  llevan a Marea baja.
+- **Navegador:** lo que se marca o se cambia en un ejemplo se guarda con el slug delante de la clave
+  (`<slug>:conseguidas`, `<slug>:presupuesto`), así que un ejemplo no pisa al otro.
+- **Integridad:** como los datos se escriben a mano, un test comprueba que cada necesidad, aparición,
+  plano, sitio y línea del presupuesto apunta a algo que existe en su guion, y que cada cita está
+  literalmente en el texto de su escena. El guion del tranvía es además el guion fijo de los tests
+  del lector.
+- **Por qué:** con un solo ejemplo, las pantallas acababan escritas para ese corto. El segundo, muy
+  distinto, demuestra que funcionan con cualquier guion y prepara el paso a los proyectos guardados.
 
 ---
 

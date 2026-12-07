@@ -1,11 +1,11 @@
 import { CheckCircle2, Clock3, MapPin, Moon, Sun, XCircle } from "lucide-react";
-import type { Metadata } from "next";
 import { dias, paginas } from "@/components/chips";
-import { jornadaDe, sitioReal } from "@/components/proyecto/datos-ejemplo";
-import { DEMO } from "@/content/demo";
-import type { EstadoPermiso } from "@/content/ejemplo-produccion";
+import type { EstadoPermiso } from "@/content/ejemplos/tipos";
+import { ejemploDe, tituloDe } from "../ejemplo";
 
-export const metadata: Metadata = { title: `${DEMO.title} · Localizaciones` };
+export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/localizaciones">) {
+  return tituloDe(params, "Localizaciones");
+}
 
 const PERMISO: Record<EstadoPermiso, { texto: string; Icono: typeof CheckCircle2; clase: string }> = {
   concedido: { texto: "Permiso concedido", Icono: CheckCircle2, clase: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" },
@@ -13,10 +13,11 @@ const PERMISO: Record<EstadoPermiso, { texto: string; Icono: typeof CheckCircle2
   pendiente: { texto: "Permiso sin pedir", Icono: XCircle, clase: "bg-red-500/12 text-red-700 dark:text-red-300" },
 };
 
-export default function Localizaciones() {
+export default async function Localizaciones({ params }: PageProps<"/proyectos/ejemplo/[slug]/localizaciones">) {
+  const { proyecto, jornadaDe, sitioReal } = await ejemploDe(params);
   return (
     <ul className="grid gap-4 xl:grid-cols-2">
-      {DEMO.places.map((p, i) => {
+      {proyecto.analisis.places.map((p, i) => {
         const real = sitioReal(p.location);
         const permiso = real ? PERMISO[real.permiso] : null;
         const jornadas = [...new Set(p.sceneIds.map(jornadaDe))].filter(Boolean).sort();

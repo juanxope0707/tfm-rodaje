@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const ruta = request.nextUrl.pathname;
-  // El proyecto de ejemplo es público (ADR-009); el resto de /proyectos pide sesión
+  // Los proyectos de ejemplo son públicos (ADR-009, ADR-012); el resto de /proyectos pide sesión
   const esEjemplo = ruta === "/proyectos/ejemplo" || ruta.startsWith("/proyectos/ejemplo/");
   if (!data?.claims && ruta.startsWith("/proyectos") && !esEjemplo) {
     const destino = new URL("/entrar", request.url);

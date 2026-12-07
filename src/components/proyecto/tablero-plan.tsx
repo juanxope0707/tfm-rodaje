@@ -3,17 +3,16 @@
 import { AlertTriangle, GripVertical, Moon, Plus, RotateCcw, Sun } from "lucide-react";
 import { useState } from "react";
 import { paginas } from "@/components/chips";
-import { DEMO } from "@/content/demo";
-import { JORNADAS } from "@/content/ejemplo-produccion";
-import { colorTira, escena, escenasDeJornada, fechaDe, numeroReparto, repartoDe } from "./datos-ejemplo";
+import { colorTira, consultas, fechaDe, type Consultas } from "./datos-ejemplo";
 
 type Dia = { clave: number; escenas: string[] };
 
-const inicial = (): Dia[] => DEMO.schedule.map((d) => ({ clave: d.number, escenas: [...escenasDeJornada(d.number)] }));
-const RITMO = DEMO.options.eighthsPerDay;
-const MAX_SITIOS = DEMO.options.maxLocationsPerDay;
+const propuesta = ({ proyecto, escenasDeJornada }: Consultas): Dia[] =>
+  proyecto.analisis.schedule.map((d) => ({ clave: d.number, escenas: [...escenasDeJornada(d.number)] }));
 
-function avisosDe(ids: string[]): string[] {
+function avisosDe({ proyecto, escena }: Consultas, ids: string[]): string[] {
+  const RITMO = proyecto.analisis.options.eighthsPerDay;
+  const MAX_SITIOS = proyecto.analisis.options.maxLocationsPerDay;
   const escenas = ids.map(escena);
   const avisos: string[] = [];
   const octavos = escenas.reduce((t, e) => t + e.eighths, 0);
@@ -26,7 +25,10 @@ function avisosDe(ids: string[]): string[] {
 }
 
 /** Plan de rodaje en tiras: se arrastran entre jornadas y los avisos se recalculan al momento. */
-export function TableroPlan() {
+export function TableroPlan({ slug }: { slug: string }) {
+  const c = consultas(slug);
+  const { proyecto, escena, numeroReparto, repartoDe } = c;
+  const inicial = () => propuesta(c);
   const [dias, setDias] = useState<Dia[]>(inicial);
   const [arrastrada, setArrastrada] = useState<string | null>(null);
   const [destino, setDestino] = useState<string | null>(null);
@@ -79,8 +81,8 @@ export function TableroPlan() {
         const escenas = dia.escenas.map(escena);
         const octavos = escenas.reduce((t, e) => t + e.eighths, 0);
         const noche = escenas.length > 0 && escenas.every((e) => e.timeOfDay === "NOCHE");
-        const datos = JORNADAS.find((j) => j.numero === numero);
-        const avisos = avisosDe(dia.escenas);
+        const datos = proyecto.jornadas.find((j) => j.numero === numero);
+        const avisos = avisosDe(c, dia.escenas);
         const sitios = [...new Set(escenas.map((e) => e.place))];
         return (
           <section

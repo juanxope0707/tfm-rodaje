@@ -1,6 +1,7 @@
 /**
- * Guion antiguo del ejemplo ("El último tranvía"), que se queda como dato fijo de los tests del
- * lector y del caso de uso: diez escenas cortas con los casos que interesan (V.O., continuas, etc.).
+ * Guion del segundo proyecto de ejemplo (RF-17, ADR-009). Original, escrito para este proyecto.
+ * Diez escenas cortas con los casos que interesan al lector (V.O., escenas sin diálogo, un mismo
+ * sitio de día y de noche), así que también es el guion fijo de sus tests.
  */
 export const GUION_TRANVIA = `Título: El último tranvía
 Autor: Juan Paraíso

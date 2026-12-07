@@ -1,69 +1,17 @@
+import {
+  necesidad as n,
+  type Interprete,
+  type Jornada,
+  type MiembroEquipo,
+  type Necesidad,
+  type Plano,
+  type SitioReal,
+} from "../tipos";
+
 /**
- * Datos de producción del proyecto de ejemplo (prototipo, ADR-011). Lo que en un proyecto real
- * sale de la IA (necesidades sugeridas, apariciones, storyboard) o lo rellena el equipo (reparto,
- * sitios reales, fechas, costes) está aquí escrito a mano sobre el guion de Marea baja.
+ * Datos de producción de "Marea baja", escritos a mano sobre su guion (prototipo, ADR-011).
  * Nombres de personas y sitios inventados.
  */
-
-export type Departamento =
-  | "reparto"
-  | "figuracion"
-  | "especialistas"
-  | "animales"
-  | "vestuario"
-  | "maquillaje"
-  | "attrezzo"
-  | "decorado"
-  | "vehiculos"
-  | "efectos"
-  | "sonido";
-
-/** Colores del desglose clásico: cada departamento se subraya con el suyo en el guion. */
-export const DEPARTAMENTOS: Record<Departamento, { nombre: string; color: string }> = {
-  reparto: { nombre: "Reparto", color: "#e5484d" },
-  figuracion: { nombre: "Figuración", color: "#30a46c" },
-  especialistas: { nombre: "Especialistas y seguridad", color: "#d6409f" },
-  animales: { nombre: "Animales", color: "#86592d" },
-  vestuario: { nombre: "Vestuario", color: "#f59e0b" },
-  maquillaje: { nombre: "Maquillaje y peluquería", color: "#e93d82" },
-  attrezzo: { nombre: "Attrezzo", color: "#8e4ec6" },
-  decorado: { nombre: "Decorado", color: "#12a594" },
-  vehiculos: { nombre: "Vehículos y barcos", color: "#f76b15" },
-  efectos: { nombre: "Efectos e iluminación", color: "#0090ff" },
-  sonido: { nombre: "Sonido y música", color: "#a18072" },
-};
-
-export type EstadoNecesidad = "pendiente" | "en-curso" | "conseguido";
-
-export interface Necesidad {
-  escenaId: string;
-  departamento: Departamento;
-  texto: string;
-  /** "guion": lo dice el texto. "ia": lo propone la IA porque la escena lo pide sin decirlo. */
-  origen: "guion" | "ia";
-  /** Frase exacta del guion de la que sale, para marcarla en el texto. */
-  cita?: string;
-  estado: EstadoNecesidad;
-  /** Coste previsto en euros, si cuesta dinero. Pasa al presupuesto. */
-  coste?: number;
-}
-
-const n = (
-  escenaId: string,
-  departamento: Departamento,
-  texto: string,
-  cita: string | undefined,
-  estado: EstadoNecesidad = "pendiente",
-  coste?: number,
-): Necesidad => ({
-  escenaId,
-  departamento,
-  texto,
-  origen: cita ? "guion" : "ia",
-  ...(cita ? { cita } : {}),
-  estado,
-  ...(coste ? { coste } : {}),
-});
 
 const OK = "conseguido";
 const VA = "en-curso";
@@ -258,19 +206,6 @@ export const NECESIDADES: Necesidad[] = [
   n("esc-25", "especialistas", "Chalecos salvavidas para todos los que van en barco", undefined, VA, 120),
 ];
 
-/** Reparto: el número es el del plan de rodaje (1 = protagonista). */
-export interface Interprete {
-  numero: number;
-  personaje: string;
-  nombre: string;
-  /** Minutos de maquillaje y vestuario antes de estar listo para rodar. */
-  preparacion: number;
-  /** Menor de edad: horario limitado y tutor en el set. */
-  menor?: boolean;
-  /** Solo pone la voz: se graba antes, no se cita en las hojas. */
-  soloVoz?: boolean;
-}
-
 export const REPARTO: Interprete[] = [
   { numero: 1, personaje: "NOA", nombre: "Lucía Bouzas", preparacion: 45, menor: true },
   { numero: 2, personaje: "ROSA", nombre: "Mercedes Lois", preparacion: 60 },
@@ -315,12 +250,6 @@ export const APARICIONES: Record<string, string[]> = {
   "esc-25": ["NOA", "ROSA", "TOMÁS", "CHUS", "DIEGO"],
 };
 
-export interface MiembroEquipo {
-  nombre: string;
-  puesto: string;
-  area: "Dirección" | "Producción" | "Cámara" | "Sonido" | "Arte" | "Vestuario y maquillaje";
-}
-
 export const EQUIPO: MiembroEquipo[] = [
   { nombre: "Juan Paraíso", puesto: "Dirección", area: "Dirección" },
   { nombre: "Marta Gil", puesto: "Ayudante de dirección", area: "Dirección" },
@@ -336,17 +265,6 @@ export const EQUIPO: MiembroEquipo[] = [
   { nombre: "Nerea Campos", puesto: "Vestuario", area: "Vestuario y maquillaje" },
   { nombre: "Alba Ruiz", puesto: "Maquillaje y peluquería", area: "Vestuario y maquillaje" },
 ];
-
-export type EstadoPermiso = "concedido" | "solicitado" | "pendiente";
-
-export interface SitioReal {
-  /** Nombre del sitio en el guion (place). */
-  sitio: string;
-  lugar: string;
-  zona: string;
-  permiso: EstadoPermiso;
-  notas: string;
-}
 
 export const SITIOS: SitioReal[] = [
   {
@@ -422,7 +340,7 @@ export const SITIOS: SitioReal[] = [
 ];
 
 /** Datos de cada jornada que pone producción. Las escenas las propone el plan (ADR-002). */
-export const JORNADAS = [
+export const JORNADAS: Jornada[] = [
   { numero: 1, fecha: "2027-07-12", citacion: "07:00", inicio: "08:00", amanecer: "07:12", atardecer: "22:03", bajamar: "12:40" },
   { numero: 2, fecha: "2027-07-13", citacion: "07:00", inicio: "08:00", amanecer: "07:13", atardecer: "22:02", bajamar: "13:25" },
   { numero: 3, fecha: "2027-07-14", citacion: "07:00", inicio: "08:00", amanecer: "07:14", atardecer: "22:01", bajamar: "14:10" },
@@ -430,7 +348,7 @@ export const JORNADAS = [
   { numero: 5, fecha: "2027-07-19", citacion: "21:00", inicio: "22:30", amanecer: "07:19", atardecer: "21:57", bajamar: "06:20" },
   { numero: 6, fecha: "2027-07-20", citacion: "21:00", inicio: "22:30", amanecer: "07:20", atardecer: "21:56", bajamar: "07:05" },
   { numero: 7, fecha: "2027-07-21", citacion: "21:00", inicio: "22:30", amanecer: "07:21", atardecer: "21:55", bajamar: "07:50" },
-] as const;
+];
 
 /**
  * Orden de rodaje que fija la ayudante de dirección dentro de una jornada, cuando no es el que
@@ -446,25 +364,6 @@ export const AVISOS_GUION = [
   "Las escenas en las rocas dependen de la bajamar: el plan tiene que cuadrar con la tabla de mareas.",
   "Un perro, Faro, en siete escenas: adiestradora en todas las jornadas en las que sale.",
 ];
-
-/** Tipos de plano del storyboard. */
-export type TipoPlano = "PG" | "PM" | "PP" | "PD" | "PA" | "CP";
-
-export const TIPOS_PLANO: Record<TipoPlano, string> = {
-  PG: "Plano general",
-  PA: "Plano americano",
-  PM: "Plano medio",
-  PP: "Primer plano",
-  PD: "Plano detalle",
-  CP: "Contraplano",
-};
-
-export interface Plano {
-  escenaId: string;
-  tipo: TipoPlano;
-  descripcion: string;
-  movimiento?: string;
-}
 
 export const STORYBOARD: Plano[] = [
   { escenaId: "esc-1", tipo: "PG", descripcion: "El autobús baja entre pinos y aparece el mar al fondo.", movimiento: "Dron" },
