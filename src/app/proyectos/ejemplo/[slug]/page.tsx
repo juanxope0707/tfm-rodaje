@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Clock, MapPin, Moon, Sparkles, Sun } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clock, MapPin, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { dias, paginas } from "@/components/chips";
 import { fechaDe } from "@/components/proyecto/datos-ejemplo";
@@ -77,11 +77,12 @@ export default async function Resumen({ params }: PageProps<"/proyectos/ejemplo/
                     className="superficie flex flex-wrap items-center gap-x-5 gap-y-2 p-4"
                   >
                     <span
-                      className={`grid size-12 shrink-0 place-items-center rounded-[14px] ${
-                        noche ? "bg-[var(--noche-fondo)] text-[var(--noche)]" : "bg-[var(--dia-fondo)] text-[var(--dia)]"
+                      className={`flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 self-stretch border-l-4 py-1.5 ${
+                        noche ? "border-[var(--noche)] bg-[var(--noche-fondo)]" : "border-[var(--dia)] bg-[var(--dia-fondo)]"
                       }`}
                     >
-                      {noche ? <Moon aria-hidden className="size-5" /> : <Sun aria-hidden className="size-5" />}
+                      <span className="etiqueta text-[10px]">Jor.</span>
+                      <span className="titular text-[1.6rem] leading-none">{dia.number}</span>
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="titular text-[15px]">
@@ -112,14 +113,14 @@ export default async function Resumen({ params }: PageProps<"/proyectos/ejemplo/
           <ul className="flex flex-col gap-2">
             {avisos.map((a) => (
               <li key={a.texto}>
-                <Link href={a.href} className="flex items-start gap-2.5 rounded-[12px] px-2 py-1.5 text-[13.5px] hover:bg-[var(--vidrio-hover)]">
+                <Link href={a.href} className="flex items-start gap-2.5 rounded-none px-2 py-1.5 text-[13.5px] hover:bg-[var(--vidrio-hover)]">
                   <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-500" />
                   {a.texto}
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-auto flex items-start gap-2 rounded-[12px] bg-[var(--vidrio-fondo)] p-3 text-[13px] text-muted-foreground">
+          <p className="mt-auto flex items-start gap-2 rounded-none bg-[var(--vidrio-fondo)] p-3 text-[13px] text-muted-foreground">
             <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--marca)]" />
             La IA ha propuesto {sugeridas} necesidades que el guion no dice pero las escenas piden. Revísalas en el desglose.
           </p>
@@ -138,7 +139,7 @@ export default async function Resumen({ params }: PageProps<"/proyectos/ejemplo/
             <li key={d} className="flex flex-col gap-1.5">
               <span className="flex items-center justify-between text-[13.5px]">
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <span aria-hidden className="size-2.5 rounded-full" style={{ background: DEPARTAMENTOS[d].color }} />
+                  <span aria-hidden className="size-2.5 rounded-none" style={{ background: DEPARTAMENTOS[d].color }} />
                   {DEPARTAMENTOS[d].nombre}
                 </span>
                 <span className="text-muted-foreground">
@@ -151,10 +152,10 @@ export default async function Resumen({ params }: PageProps<"/proyectos/ejemplo/
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={hechas}
-                className="h-2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
+                className="h-2 overflow-hidden rounded-none bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
               >
                 <span
-                  className="block h-full rounded-full"
+                  className="block h-full rounded-none"
                   style={{ width: `${(hechas / total) * 100}%`, background: DEPARTAMENTOS[d].color }}
                 />
               </span>

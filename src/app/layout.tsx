@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import { Cabecera } from "@/components/cabecera";
 import { Pie } from "@/components/pie";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
+// Claqueta (ADR-013): rótulos estrechos, texto legible y números de código de tiempo.
+const rotulo = Barlow_Condensed({ variable: "--font-rotulo", subsets: ["latin"], weight: ["500", "600", "700"] });
+const texto = Barlow({ variable: "--font-texto", subsets: ["latin"], weight: ["400", "500", "600"] });
+const codigo = JetBrains_Mono({ variable: "--font-codigo", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: {
@@ -20,22 +20,22 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e7eef7" },
-    { media: "(prefers-color-scheme: dark)", color: "#070d18" },
+    { media: "(prefers-color-scheme: light)", color: "#efede8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
   ],
 };
 
-// Pone la clase "dark" antes de pintar: lo guardado por el usuario o, si no, lo del sistema.
-// ADR-008 y guía de Next 16 "Preventing flash before hydration".
-const TEMA_SCRIPT = `(function(){try{var t=localStorage.getItem("tema");var d=t?t==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+// Pone la clase "dark" antes de pintar: lo guardado por el usuario o, si no, la claqueta negra.
+// ADR-013 y guía de Next 16 "Preventing flash before hydration".
+const TEMA_SCRIPT = `(function(){try{var t=localStorage.getItem("tema");document.documentElement.classList.toggle("dark",t?t==="oscuro":true)}catch(e){document.documentElement.classList.add("dark")}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
       </head>
-      <body className={`${jakarta.variable} flex min-h-dvh flex-col`}>
+      <body className={`${rotulo.variable} ${texto.variable} ${codigo.variable} flex min-h-dvh flex-col`}>
         <div aria-hidden className="fondo-vidrio" />
         <Cabecera />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-8 md:px-6">{children}</main>

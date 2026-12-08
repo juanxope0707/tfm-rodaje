@@ -1,27 +1,11 @@
 <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00BEFF"/>
-      <stop offset="1" stop-color="#0080FF"/>
-    </linearGradient>
-    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".3"/>
-      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="r">
-      <rect width="64" height="64" fill="#fff"/>
-      <path d="M21 15h5l-4 7.5h-5zM31 15h5l-4 7.5h-5zM41 15h5l-4 7.5h-5z" fill="#000"/>
-    </mask>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#f)"/>
-  <rect width="64" height="64" rx="15" fill="url(#b)"/>
-  <g transform="rotate(-14 15 23)">
-    <rect x="15" y="15" width="34" height="7.5" rx="1.8" fill="#fff" mask="url(#r)"/>
+  <defs><clipPath id="b"><rect x="8" y="10" width="48" height="11"/></clipPath></defs>
+  <rect width="64" height="64" fill="#0b0b0b"/>
+  <g transform="rotate(-12 8 21)">
+    <rect x="8" y="10" width="48" height="11" fill="#ececea"/>
+    <g clip-path="url(#b)" fill="#0b0b0b"><path d="M14 10h7l-7 11h-7zM28 10h7l-7 11h-7zM42 10h7l-7 11h-7zM56 10h7l-7 11h-7z"/></g>
   </g>
-  <rect x="15" y="25.5" width="34" height="24" rx="3.5" fill="#fff"/>
-  <g stroke="#0A84FF" stroke-width="2.6" stroke-linecap="round">
-    <path d="M20.5 32H43.5"/>
-    <path d="M28.5 37.5H35.5"/>
-    <path d="M24.5 43H39.5"/>
-  </g>
+  <rect x="8" y="24" width="48" height="30" fill="#ececea"/>
+  <g stroke="#0b0b0b" stroke-width="2.6"><path d="M14 32H44"/><path d="M24 39H34"/><path d="M18 46H40"/></g>
+  <rect x="47" y="43" width="5" height="5" fill="#ff4d2e"/>
 </svg>

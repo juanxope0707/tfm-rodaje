@@ -29,7 +29,7 @@ export function TableroDesglose({ slug }: { slug: string }) {
           type="button"
           onClick={() => setFiltro(null)}
           aria-pressed={filtro === null}
-          className={`h-8 rounded-full px-3 text-[13px] font-semibold transition-colors ${
+          className={`h-8 rounded-none px-3 text-[13px] font-semibold transition-colors ${
             filtro === null ? "boton-marca" : "border border-border hover:bg-[var(--vidrio-hover)]"
           }`}
         >
@@ -41,12 +41,12 @@ export function TableroDesglose({ slug }: { slug: string }) {
             type="button"
             onClick={() => setFiltro(filtro === d ? null : d)}
             aria-pressed={filtro === d}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-none border px-3 text-[13px] font-medium transition-colors ${
               filtro === d ? "border-transparent text-[#ffffff]" : "border-border hover:bg-[var(--vidrio-hover)]"
             }`}
             style={filtro === d ? { background: DEPARTAMENTOS[d].color } : undefined}
           >
-            {filtro !== d && <span aria-hidden className="size-2 rounded-full" style={{ background: DEPARTAMENTOS[d].color }} />}
+            {filtro !== d && <span aria-hidden className="size-2 rounded-none" style={{ background: DEPARTAMENTOS[d].color }} />}
             {DEPARTAMENTOS[d].nombre}
           </button>
         ))}
@@ -71,9 +71,9 @@ export function TableroDesglose({ slug }: { slug: string }) {
           aria-valuemin={0}
           aria-valuemax={NECESIDADES.length}
           aria-valuenow={hechas}
-          className="h-2 min-w-40 flex-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
+          className="h-2 min-w-40 flex-1 overflow-hidden rounded-none bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
         >
-          <span className="block h-full rounded-full bg-emerald-500 transition-[width]" style={{ width: `${(hechas / NECESIDADES.length) * 100}%` }} />
+          <span className="block h-full rounded-none bg-emerald-500 transition-[width]" style={{ width: `${(hechas / NECESIDADES.length) * 100}%` }} />
         </span>
         <button
           type="button"
@@ -98,7 +98,7 @@ export function TableroDesglose({ slug }: { slug: string }) {
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-black/10 px-4 py-2.5 text-[#0b1a2e]"
                 style={{ background: colorTira(e.intExt, e.timeOfDay) }}
               >
-                <span className="titular grid size-7 place-items-center rounded-full bg-black/10 text-[13px]">{e.order}</span>
+                <span className="titular grid size-7 place-items-center rounded-none bg-black/10 text-[13px]">{e.order}</span>
                 <h2 className="titular min-w-0 flex-1 text-[14px] uppercase">{e.heading}</h2>
                 <span className="text-[12.5px] font-semibold">{paginas(e.eighths)}</span>
                 <span className="text-[12.5px] font-semibold">Jornada {jornadaDe(e.id)}</span>
@@ -109,7 +109,7 @@ export function TableroDesglose({ slug }: { slug: string }) {
                     {repartoDe(e.id).length ? (
                       repartoDe(e.id).map((c) => (
                         <li key={c} className="flex items-center gap-2 text-[13.5px]">
-                          <span className="grid size-5 place-items-center rounded-full bg-[#e5484d] text-[11px] font-bold text-[#ffffff]">
+                          <span className="grid size-5 place-items-center rounded-none bg-[#e5484d] text-[11px] font-bold text-[#ffffff]">
                             {numeroReparto(c) ?? "·"}
                           </span>
                           {c}
@@ -130,7 +130,7 @@ export function TableroDesglose({ slug }: { slug: string }) {
                             <input type="checkbox" checked={tenemos} onChange={() => alternar(n)} className="peer sr-only" />
                             <span
                               aria-hidden
-                              className={`mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[5px] border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--marca)] ${
+                              className={`mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-none border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--marca)] ${
                                 tenemos ? "border-emerald-500 bg-emerald-500 text-[#ffffff]" : "border-[color-mix(in_oklab,var(--foreground)_30%,transparent)]"
                               }`}
                             >
@@ -141,7 +141,7 @@ export function TableroDesglose({ slug }: { slug: string }) {
                           {n.origen === "ia" && (
                             <span
                               title="Propuesta por la IA: el guion no lo dice, pero la escena lo pide"
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--vidrio-fondo)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--marca)]"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-none bg-[var(--vidrio-fondo)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--marca)]"
                             >
                               <Sparkles aria-hidden className="size-3" /> IA
                             </span>
@@ -169,7 +169,7 @@ function Bloque({ departamento, children }: { departamento: Departamento; childr
   return (
     <div className="flex flex-col gap-1.5">
       <p className="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-wide" style={{ color }}>
-        <span aria-hidden className="h-3 w-1 rounded-full" style={{ background: color }} />
+        <span aria-hidden className="h-3 w-1 rounded-none" style={{ background: color }} />
         {nombre}
       </p>
       <ul className="flex flex-col gap-1">{children}</ul>

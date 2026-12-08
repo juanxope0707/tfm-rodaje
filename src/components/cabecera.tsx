@@ -6,15 +6,17 @@ import { SelectorTema } from "./selector-tema";
 
 export const REPOSITORIO = "https://github.com/juanxope0707/tfm-rodaje";
 
+/** Cabecera de claqueta: las franjas arriba y una barra plana con una línea debajo (ADR-013). */
 export function Cabecera() {
   return (
-    <header className="sticky top-3 z-50 mx-auto w-full max-w-6xl px-3 md:px-6">
-      <div className="vidrio flex items-center justify-between gap-3 py-2 pl-2.5 pr-2">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-[2px]">
+      <div aria-hidden className="franjas h-1.5 w-full opacity-90" />
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2.5 md:px-6">
         <Marca />
-        <nav aria-label="Principal" className="flex items-center gap-1.5 text-[14px] font-medium">
+        <nav aria-label="Principal" className="flex items-center gap-2">
           <Link
             href="/"
-            className="rounded-full px-3 py-2 text-muted-foreground transition-colors hover:text-foreground"
+            className="etiqueta px-3 py-2 transition-colors hover:text-foreground"
           >
             Proyectos
           </Link>

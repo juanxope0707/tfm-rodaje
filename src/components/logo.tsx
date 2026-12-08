@@ -1,35 +1,30 @@
 /**
- * Logotipo de la app: la claqueta abierta y, en su cuerpo, una página de guion (encabezado,
- * personaje y diálogo). Degradado del logo de Juan Paraíso. El mismo dibujo está en app/icon.svg.
+ * Logotipo de la app: una claqueta en blanco y negro, con el brazo de franjas abierto y, en la
+ * pizarra, una página de guion. El punto rojo es el piloto de grabar. El mismo dibujo está en
+ * app/icon.svg. ADR-013.
  */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden className={className}>
       <defs>
-        <linearGradient id="logo-fondo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#00BEFF" />
-          <stop offset="1" stopColor="#0080FF" />
-        </linearGradient>
-        <linearGradient id="logo-brillo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".3" />
-          <stop offset=".55" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <mask id="logo-rayas">
-          <rect width="64" height="64" fill="#fff" />
-          <path d="M21 15h5l-4 7.5h-5zM31 15h5l-4 7.5h-5zM41 15h5l-4 7.5h-5z" fill="#000" />
-        </mask>
+        <clipPath id="logo-brazo">
+          <rect x="8" y="10" width="48" height="11" />
+        </clipPath>
       </defs>
-      <rect width="64" height="64" rx="15" fill="url(#logo-fondo)" />
-      <rect width="64" height="64" rx="15" fill="url(#logo-brillo)" />
-      <g transform="rotate(-14 15 23)">
-        <rect x="15" y="15" width="34" height="7.5" rx="1.8" fill="#fff" mask="url(#logo-rayas)" />
+      <rect width="64" height="64" fill="#0b0b0b" />
+      <g transform="rotate(-12 8 21)">
+        <rect x="8" y="10" width="48" height="11" fill="#ececea" />
+        <g clipPath="url(#logo-brazo)" fill="#0b0b0b">
+          <path d="M14 10h7l-7 11h-7zM28 10h7l-7 11h-7zM42 10h7l-7 11h-7zM56 10h7l-7 11h-7z" />
+        </g>
       </g>
-      <rect x="15" y="25.5" width="34" height="24" rx="3.5" fill="#fff" />
-      <g stroke="#0A84FF" strokeWidth="2.6" strokeLinecap="round">
-        <path d="M20.5 32H43.5" />
-        <path d="M28.5 37.5H35.5" />
-        <path d="M24.5 43H39.5" />
+      <rect x="8" y="24" width="48" height="30" fill="#ececea" />
+      <g stroke="#0b0b0b" strokeWidth="2.6">
+        <path d="M14 32H44" />
+        <path d="M24 39H34" />
+        <path d="M18 46H40" />
       </g>
+      <rect x="47" y="43" width="5" height="5" fill="#ff4d2e" />
     </svg>
   );
 }

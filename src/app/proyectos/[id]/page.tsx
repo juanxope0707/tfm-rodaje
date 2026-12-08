@@ -19,7 +19,7 @@ export default function Proyecto({ params }: PageProps<"/proyectos/[id]">) {
 function Cargando() {
   return (
     <div aria-hidden className="flex flex-col gap-4">
-      <div className="h-9 w-64 animate-pulse rounded-full bg-[var(--vidrio-fondo)]" />
+      <div className="h-9 w-64 animate-pulse rounded-none bg-[var(--vidrio-fondo)]" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="superficie h-20 animate-pulse opacity-60" />

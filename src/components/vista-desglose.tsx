@@ -82,7 +82,7 @@ export function VistaDesglose({ analisis, guion }: { analisis: ScriptAnalysis; g
         id={`${base}-panel-${activa}`}
         aria-labelledby={`${base}-tab-${activa}`}
         tabIndex={0}
-        className="rounded-[22px] focus-visible:outline-offset-4"
+        className="rounded-none focus-visible:outline-offset-4"
       >
         {activa === "escenas" && <Escenas escenas={analisis.scenes} />}
         {activa === "localizaciones" && <Localizaciones analisis={analisis} />}
@@ -98,7 +98,7 @@ export function VistaDesglose({ analisis, guion }: { analisis: ScriptAnalysis; g
         <div className="grid gap-3 md:grid-cols-3">
           {PROXIMAMENTE.map(({ Icono, titulo, texto }) => (
             <div key={titulo} className="superficie flex items-start gap-3 p-4 opacity-90">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-border text-[var(--marca)]">
+              <span className="grid size-9 shrink-0 place-items-center rounded-none border border-border text-[var(--marca)]">
                 <Icono aria-hidden className="size-[18px]" />
               </span>
               <div>
@@ -115,7 +115,7 @@ export function VistaDesglose({ analisis, guion }: { analisis: ScriptAnalysis; g
 
 function NumeroEscena({ escena }: { escena: SceneBreakdown }) {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-[13.5px] font-semibold">
+    <span className="grid size-9 shrink-0 place-items-center rounded-none border border-border text-[13.5px] font-semibold">
       {escena.number ?? escena.order}
     </span>
   );
@@ -264,7 +264,7 @@ function Personajes({ analisis }: { analisis: ScriptAnalysis }) {
         >
           <span
             aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-full text-[15px] font-bold text-[#ffffff]"
+            className="grid size-11 shrink-0 place-items-center rounded-none text-[15px] font-bold text-[#ffffff]"
             style={{ backgroundImage: "var(--degradado-marca)" }}
           >
             {iniciales(personaje.name)}

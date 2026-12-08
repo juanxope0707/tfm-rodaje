@@ -32,7 +32,7 @@ function marcar(texto: string, necesidades: Necesidad[]): React.ReactNode[] {
       <mark
         key={m.inicio}
         title={m.titulo}
-        className="rounded-[3px] px-0.5 text-inherit"
+        className="rounded-none px-0.5 text-inherit"
         style={{ background: `${m.color}2e`, boxShadow: `inset 0 -2px 0 ${m.color}` }}
       >
         {texto.slice(m.inicio, m.fin)}
@@ -53,7 +53,7 @@ export default async function Guion({ params }: PageProps<"/proyectos/ejemplo/[s
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_240px]">
       <article
         aria-label="Guion con el desglose marcado"
-        className={`${courier.className} aparecer mx-auto w-full max-w-[720px] rounded-[6px] bg-white px-6 py-10 text-[14.5px] leading-[1.55] text-[#111] shadow-[0_20px_50px_-30px_rgb(0_0_0/0.55)] md:px-16`}
+        className={`${courier.className} aparecer mx-auto w-full max-w-[720px] rounded-none bg-white px-6 py-10 text-[14.5px] leading-[1.55] text-[#111] shadow-[0_20px_50px_-30px_rgb(0_0_0/0.55)] md:px-16`}
       >
         <header className="mb-12 text-center">
           <p className="text-[17px] font-bold uppercase">{guion.title}</p>
@@ -101,7 +101,7 @@ export default async function Guion({ params }: PageProps<"/proyectos/ejemplo/[s
               .filter((d) => d === "reparto" || usados.has(d))
               .map((d) => (
                 <li key={d} className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-5 rounded-[3px]" style={{ background: DEPARTAMENTOS[d].color }} />
+                  <span aria-hidden className="h-3 w-5 rounded-none" style={{ background: DEPARTAMENTOS[d].color }} />
                   {DEPARTAMENTOS[d].nombre}
                 </li>
               ))}

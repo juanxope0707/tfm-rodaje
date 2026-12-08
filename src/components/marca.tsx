@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 
-/** Logo y nombre de la app, enlazados al inicio. */
+/** Logo y nombre de la app, enlazados al inicio. Al pasar el ratón, un glitch de color. */
 export function Marca() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 rounded-full pr-1" aria-label="Del guion al rodaje, inicio">
-      <Logo className="size-9 shrink-0 drop-shadow-[0_6px_10px_rgb(0_110_240/0.35)]" />
-      <span className="titular hidden text-[15px] leading-none sm:inline">
+    <Link href="/" className="group flex items-center gap-2.5 pr-1" aria-label="Del guion al rodaje, inicio">
+      <Logo className="size-9 shrink-0" />
+      <span className="titular aberracion glitch hidden text-[19px] leading-none sm:inline">
         Del guion <span className="texto-marca">al rodaje</span>
       </span>
     </Link>

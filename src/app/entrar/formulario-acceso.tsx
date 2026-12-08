@@ -8,7 +8,7 @@ import { entrar, registrarse, type EstadoAcceso } from "./acciones";
 type Modo = "entrar" | "registro";
 
 const CAMPO =
-  "h-11 w-full rounded-[12px] border border-border bg-[var(--vidrio-fondo)] px-3.5 text-[15px] outline-none transition focus:border-[var(--marca)] focus:ring-2 focus:ring-[var(--marca)]/25";
+  "h-11 w-full rounded-none border border-border bg-[var(--vidrio-fondo)] px-3.5 text-[15px] outline-none transition focus:border-[var(--marca)] focus:ring-2 focus:ring-[var(--marca)]/25";
 
 export function FormularioAcceso() {
   const parametros = useSearchParams();
@@ -73,17 +73,17 @@ export function FormularioAcceso() {
 
         <div aria-live="polite" className="min-h-0">
           {enlaceCaducado && !estado.error && !estado.aviso && (
-            <p className="rounded-[12px] bg-[var(--dia-fondo)] px-3.5 py-2.5 text-[13.5px] text-[var(--dia)]">
+            <p className="rounded-none bg-[var(--dia-fondo)] px-3.5 py-2.5 text-[13.5px] text-[var(--dia)]">
               El enlace no es válido o ha caducado. Entra con tu correo y contraseña.
             </p>
           )}
           {estado.error && (
-            <p role="alert" className="rounded-[12px] bg-red-500/10 px-3.5 py-2.5 text-[13.5px] text-red-700 dark:text-red-300">
+            <p role="alert" className="rounded-none bg-red-500/10 px-3.5 py-2.5 text-[13.5px] text-red-700 dark:text-red-300">
               {estado.error}
             </p>
           )}
           {estado.aviso && (
-            <p className="rounded-[12px] bg-[var(--vidrio-fondo)] px-3.5 py-2.5 text-[13.5px] text-[var(--marca)]">
+            <p className="rounded-none bg-[var(--vidrio-fondo)] px-3.5 py-2.5 text-[13.5px] text-[var(--marca)]">
               {estado.aviso}
             </p>
           )}
@@ -92,7 +92,7 @@ export function FormularioAcceso() {
         <button
           type="submit"
           disabled={pendiente}
-          className="boton-marca inline-flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-70"
+          className="boton-marca inline-flex h-11 items-center justify-center gap-2 rounded-none text-[15px] font-semibold disabled:opacity-70"
         >
           {pendiente && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
           {modo === "entrar" ? "Entrar" : "Crear cuenta"}

@@ -10,7 +10,7 @@ export async function EstadoSesion() {
     return (
       <Link
         href="/entrar"
-        className="pildora-vidrio inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold"
+        className="pildora-vidrio inline-flex h-10 items-center gap-1.5 rounded-none px-3.5 text-[14px] font-semibold"
       >
         <LogIn aria-hidden className="size-4" />
         Entrar
@@ -22,7 +22,7 @@ export async function EstadoSesion() {
       <span
         title={usuario.email}
         aria-label={`Sesión de ${usuario.email}`}
-        className="grid size-10 place-items-center rounded-full text-[14px] font-bold text-[#ffffff]"
+        className="grid size-10 place-items-center rounded-none text-[14px] font-bold text-[#ffffff]"
         style={{ backgroundImage: "var(--degradado-marca)" }}
       >
         {usuario.email.slice(0, 1).toUpperCase()}
@@ -31,7 +31,7 @@ export async function EstadoSesion() {
         type="submit"
         aria-label="Salir"
         title="Salir"
-        className="pildora-vidrio grid size-10 place-items-center rounded-full"
+        className="pildora-vidrio grid size-10 place-items-center rounded-none"
       >
         <LogOut aria-hidden className="size-[18px]" />
       </button>

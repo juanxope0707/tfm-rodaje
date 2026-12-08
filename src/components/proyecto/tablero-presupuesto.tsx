@@ -12,7 +12,7 @@ const EUROS = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 const COLORES = ["#0090ff", "#e5484d", "#30a46c", "#8e4ec6", "#12a594", "#f76b15", "#f59e0b", "#e93d82", "#a18072", "#64748b"];
 
 const CAMPO =
-  "h-8 w-full rounded-[8px] border border-transparent bg-transparent px-2 text-right tabular-nums outline-none transition hover:border-border focus:border-[var(--marca)] focus:bg-[var(--vidrio-fondo)]";
+  "h-8 w-full rounded-none border border-transparent bg-transparent px-2 text-right tabular-nums outline-none transition hover:border-border focus:border-[var(--marca)] focus:bg-[var(--vidrio-fondo)]";
 
 /** Presupuesto por capítulos. Cantidades y precios se pueden cambiar y se guardan en el navegador. */
 export function TableroPresupuesto({ slug }: { slug: string }) {
@@ -85,7 +85,7 @@ export function TableroPresupuesto({ slug }: { slug: string }) {
             </button>
           )}
         </div>
-        <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
+        <div className="flex h-4 overflow-hidden rounded-none" aria-hidden>
           {capitulos.map((c) => (
             <span key={c.numero} title={`${c.nombre}: ${EUROS.format(c.total)}`} style={{ width: `${(c.total / subtotal) * 100}%`, background: c.color }} />
           ))}
@@ -93,7 +93,7 @@ export function TableroPresupuesto({ slug }: { slug: string }) {
         <ul className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2 xl:grid-cols-3">
           {capitulos.map((c) => (
             <li key={c.numero} className="flex items-center gap-2">
-              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} />
+              <span aria-hidden className="size-2.5 shrink-0 rounded-none" style={{ background: c.color }} />
               <span className="min-w-0 flex-1 truncate">
                 {c.numero}. {c.nombre}
               </span>
@@ -107,7 +107,7 @@ export function TableroPresupuesto({ slug }: { slug: string }) {
       {capitulos.map((c) => (
         <section key={c.numero} aria-labelledby={`cap-${c.numero}`} className="aparecer vidrio overflow-hidden">
           <div className="flex items-center gap-3 border-b border-border px-5 py-3">
-            <span aria-hidden className="h-5 w-1.5 rounded-full" style={{ background: c.color }} />
+            <span aria-hidden className="h-5 w-1.5 rounded-none" style={{ background: c.color }} />
             <h2 id={`cap-${c.numero}`} className="titular flex-1 text-[15px]">
               {String(c.numero).padStart(2, "0")} · {c.nombre}
             </h2>
@@ -136,7 +136,7 @@ export function TableroPresupuesto({ slug }: { slug: string }) {
                           {n && (
                             <span
                               title={tenemos ? "Conseguido (marcado en el desglose)" : "Sin conseguir todavía"}
-                              className={`grid size-4 shrink-0 place-items-center rounded-[4px] border-2 ${
+                              className={`grid size-4 shrink-0 place-items-center rounded-none border-2 ${
                                 tenemos ? "border-emerald-500 bg-emerald-500 text-[#ffffff]" : "border-[color-mix(in_oklab,var(--foreground)_25%,transparent)]"
                               }`}
                             >

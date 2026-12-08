@@ -61,7 +61,7 @@ export function TableroPlan({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => setDias(inicial())}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-none border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
             >
               <RotateCcw aria-hidden className="size-3.5" /> Volver a la propuesta
             </button>
@@ -69,7 +69,7 @@ export function TableroPlan({ slug }: { slug: string }) {
           <button
             type="button"
             onClick={() => setDias((d) => [...d, { clave: Math.max(...d.map((x) => x.clave)) + 1, escenas: [] }])}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-none border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
           >
             <Plus aria-hidden className="size-3.5" /> Jornada
           </button>
@@ -98,13 +98,13 @@ export function TableroPlan({ slug }: { slug: string }) {
               setArrastrada(null);
               setDestino(null);
             }}
-            className={`aparecer overflow-hidden rounded-[16px] border transition-colors ${
+            className={`aparecer overflow-hidden rounded-none border transition-colors ${
               destino === `dia-${dia.clave}` ? "border-[var(--marca)]" : "border-border"
             }`}
           >
             <header className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-[#0b1220] px-4 py-2.5 text-[#e2e8f0]">
               <span className="inline-flex items-center gap-2 titular text-[14px]">
-                {noche ? <Moon aria-hidden className="size-4 text-indigo-300" /> : <Sun aria-hidden className="size-4 text-amber-300" />}
+                {noche ? <Moon aria-hidden className="size-4 text-[var(--noche)]" /> : <Sun aria-hidden className="size-4 text-[var(--dia)]" />}
                 Jornada {numero}
               </span>
               <span className="text-[12.5px] first-letter:uppercase text-slate-400">{datos ? fechaDe(datos.fecha) : "Sin fecha"}</span>
@@ -115,7 +115,7 @@ export function TableroPlan({ slug }: { slug: string }) {
             {avisos.length > 0 && (
               <ul className="flex flex-col gap-1 bg-amber-500/12 px-4 py-2">
                 {avisos.map((a) => (
-                  <li key={a} className="flex items-center gap-2 text-[12.5px] font-medium text-amber-700 dark:text-amber-300">
+                  <li key={a} className="flex items-center gap-2 text-[12.5px] font-medium text-amber-700 dark:text-[var(--dia)]">
                     <AlertTriangle aria-hidden className="size-3.5 shrink-0" /> {a}
                   </li>
                 ))}
@@ -165,7 +165,7 @@ export function TableroPlan({ slug }: { slug: string }) {
                   <span className="hidden text-right text-[12.5px] font-semibold md:inline">{paginas(e.eighths)}</span>
                   <span className="hidden gap-1 md:flex" aria-label="Reparto">
                     {repartoDe(e.id).map((c) => (
-                      <span key={c} title={c} className="grid size-6 place-items-center rounded-full bg-black/80 text-[11px] font-bold text-[#ffffff]">
+                      <span key={c} title={c} className="grid size-6 place-items-center rounded-none bg-black/80 text-[11px] font-bold text-[#ffffff]">
                         {numeroReparto(c) ?? "·"}
                       </span>
                     ))}
@@ -175,7 +175,7 @@ export function TableroPlan({ slug }: { slug: string }) {
                     <select
                       value={dia.clave}
                       onChange={(ev) => mover(e.id, Number(ev.target.value))}
-                      className="h-7 w-full rounded-[8px] border border-black/15 bg-white/70 px-1.5 text-[12px] font-medium"
+                      className="h-7 w-full rounded-none border border-black/15 bg-white/70 px-1.5 text-[12px] font-medium"
                     >
                       {dias.map((d, i) => (
                         <option key={d.clave} value={d.clave}>
@@ -205,7 +205,7 @@ function Leyenda() {
     <ul className="flex flex-wrap gap-2 text-[12px]" aria-label="Colores de las tiras">
       {tipos.map((t) => (
         <li key={t.texto} className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="h-3 w-5 rounded-[3px] border border-black/15" style={{ background: t.color }} />
+          <span aria-hidden className="h-3 w-5 rounded-none border border-black/15" style={{ background: t.color }} />
           {t.texto}
         </li>
       ))}

@@ -23,23 +23,38 @@ export default async function EspacioEjemplo({ children, params }: LayoutProps<"
   const { proyecto } = await ejemploDe(params);
   return (
     <div className="flex flex-col gap-5">
-      <div className="aparecer flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <Link
-            href="/"
-            className="inline-flex w-fit items-center gap-1.5 text-[13.5px] text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft aria-hidden className="size-4" />
-            Proyectos
-          </Link>
-          <p className="titular text-[1.5rem] leading-tight md:text-[1.75rem]">{proyecto.analisis.title}</p>
-          <p className="text-[13.5px] text-muted-foreground">
-            {proyecto.formato} · {proyecto.analisis.author} · {rodaje(proyecto.jornadas)}
-          </p>
+      <Link
+        href="/"
+        className="etiqueta inline-flex w-fit items-center gap-1.5 hover:text-foreground"
+      >
+        <ArrowLeft aria-hidden className="size-3.5" />
+        Proyectos
+      </Link>
+      {/* La pizarra de la claqueta: franjas, título y casillas (ADR-013) */}
+      <div className="aparecer border border-border bg-[var(--superficie)]">
+        <div aria-hidden className="franjas h-3 border-b border-border" />
+        <div className="grid sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="flex flex-col gap-1 px-4 py-3 sm:border-r sm:border-border">
+            <span className="etiqueta">Prod.</span>
+            <p className="titular aberracion glitch text-[2.2rem] leading-[0.95] md:text-[2.8rem]">{proyecto.analisis.title}</p>
+          </div>
+          <div className="flex items-center gap-2 border-t border-border px-4 py-3 sm:border-t-0">
+            <span aria-hidden className="size-2 animate-pulse bg-[var(--rec)] motion-reduce:animate-none" />
+            <span className="etiqueta">Proyecto de ejemplo</span>
+          </div>
         </div>
-        <span className="rounded-full border border-border px-3 py-1 text-[12.5px] font-semibold text-muted-foreground">
-          Proyecto de ejemplo
-        </span>
+        <dl className="grid grid-cols-1 border-t border-border sm:grid-cols-3">
+          {[
+            { nombre: "Formato", valor: proyecto.formato },
+            { nombre: "Dirección", valor: proyecto.analisis.author },
+            { nombre: "Rodaje", valor: rodaje(proyecto.jornadas).replace("Rodaje del ", "Del ") },
+          ].map((c, i) => (
+            <div key={c.nombre} className={`flex flex-col gap-0.5 px-4 py-2.5 ${i > 0 ? "border-t border-border sm:border-l sm:border-t-0" : ""}`}>
+              <dt className="etiqueta">{c.nombre}</dt>
+              <dd className="text-[14px] font-medium">{c.valor}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
         <NavegacionProyecto base={rutaEjemplo(proyecto.slug)} />

@@ -30,9 +30,9 @@ const SECCIONES = [
 export function NavegacionProyecto({ base }: { base: string }) {
   const ruta = usePathname();
   return (
-    <nav aria-label="Secciones del proyecto" className="lg:sticky lg:top-24">
-      <ul className="carril flex w-full gap-1 lg:flex-col lg:rounded-[20px] lg:p-2">
-        {SECCIONES.map(({ ruta: r, texto, Icono }) => {
+    <nav aria-label="Secciones del proyecto" className="lg:sticky lg:top-20">
+      <ul className="carril flex w-full lg:flex-col lg:border-b-0 lg:border-l lg:border-border">
+        {SECCIONES.map(({ ruta: r, texto, Icono }, i) => {
           const href = base + r;
           const activa = ruta === href;
           return (
@@ -40,14 +40,17 @@ export function NavegacionProyecto({ base }: { base: string }) {
               <Link
                 href={href}
                 aria-current={activa ? "page" : undefined}
-                className={`flex h-10 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-medium transition-colors lg:rounded-[13px] ${
+                className={`group flex h-10 items-center gap-3 px-3.5 transition-colors lg:-ml-px lg:border-l-2 ${
                   activa
-                    ? "boton-marca font-semibold"
-                    : "text-[color-mix(in_oklab,var(--foreground)_76%,transparent)] hover:bg-[var(--vidrio-hover)] hover:text-foreground"
+                    ? "border-[var(--rec)] text-foreground shadow-[inset_0_-2px_0_var(--rec)] lg:shadow-none"
+                    : "border-transparent text-muted-foreground hover:border-foreground hover:text-foreground"
                 }`}
               >
-                <Icono aria-hidden className="size-[18px] shrink-0" />
-                {texto}
+                <span className={`font-mono text-[11px] ${activa ? "text-[var(--rec)]" : ""}`}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <Icono aria-hidden className="size-4 shrink-0 lg:hidden" />
+                <span className="titular text-[15px] font-semibold">{texto}</span>
               </Link>
             </li>
           );

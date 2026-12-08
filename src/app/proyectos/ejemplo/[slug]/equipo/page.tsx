@@ -45,7 +45,7 @@ export default async function Equipo({ params }: PageProps<"/proyectos/ejemplo/[
                 return (
                   <tr key={r.numero} className="border-b border-border last:border-b-0">
                     <td className="px-5 py-3">
-                      <span className="grid size-7 place-items-center rounded-full bg-[#e5484d] text-[12px] font-bold text-[#ffffff]">
+                      <span className="grid size-7 place-items-center rounded-none bg-[#e5484d] text-[12px] font-bold text-[#ffffff]">
                         {r.numero}
                       </span>
                     </td>
@@ -76,7 +76,7 @@ export default async function Equipo({ params }: PageProps<"/proyectos/ejemplo/[
                   <li key={m.nombre} className="flex items-center gap-3">
                     <span
                       aria-hidden
-                      className="grid size-9 shrink-0 place-items-center rounded-full text-[12.5px] font-bold text-[#ffffff]"
+                      className="grid size-9 shrink-0 place-items-center rounded-none text-[12.5px] font-bold text-[#ffffff]"
                       style={{ backgroundImage: "var(--degradado-marca)" }}
                     >
                       {iniciales(m.nombre)}

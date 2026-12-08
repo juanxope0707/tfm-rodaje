@@ -56,7 +56,7 @@ export function HojaRodaje({ slug }: { slug: string }) {
           <select
             value={quien}
             onChange={(e) => setQuien(e.target.value)}
-            className="h-9 rounded-full border border-border bg-[var(--vidrio-fondo)] px-3 text-[13.5px] font-medium"
+            className="h-9 rounded-none border border-border bg-[var(--vidrio-fondo)] px-3 text-[13.5px] font-medium"
           >
             <option value={TODOS}>Todo el equipo</option>
             {REPARTO.filter((r) => !r.soloVoz).map((r) => (
@@ -70,33 +70,33 @@ export function HojaRodaje({ slug }: { slug: string }) {
           <button
             type="button"
             onClick={() => setAviso(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-none border border-border px-3.5 text-[13px] font-semibold hover:bg-[var(--vidrio-hover)]"
           >
             <Link2 aria-hidden className="size-4" /> Enlace para {persona ? persona.nombre.split(" ")[0] : "el equipo"}
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="boton-marca inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold"
+            className="boton-marca inline-flex h-9 items-center gap-1.5 rounded-none px-4 text-[13px] font-semibold"
           >
             <Printer aria-hidden className="size-4" /> Imprimir o PDF
           </button>
         </div>
       </div>
       {aviso && (
-        <p role="status" className="rounded-[12px] bg-[var(--vidrio-fondo)] px-4 py-2.5 text-[13px] print:hidden">
+        <p role="status" className="rounded-none bg-[var(--vidrio-fondo)] px-4 py-2.5 text-[13px] print:hidden">
           En un proyecto real se crea un enlace privado que caduca tras el rodaje, para abrir la hoja en el móvil sin cuenta (ADR-006).
         </p>
       )}
 
-      <article className="aparecer mx-auto w-full max-w-[860px] rounded-[8px] bg-white text-[13px] text-[#0b1a2e] shadow-[0_20px_50px_-30px_rgb(0_0_0/0.55)]">
+      <article className="aparecer mx-auto w-full max-w-[860px] rounded-none bg-white text-[13px] text-[#0b1a2e] shadow-[0_20px_50px_-30px_rgb(0_0_0/0.55)]">
         <header className="grid gap-4 border-b-2 border-[#0b1a2e] p-6 md:grid-cols-[1fr_auto_1fr]">
           <div className="flex flex-col gap-0.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">Hoja de rodaje</p>
             <p className="text-[20px] font-bold leading-tight">{DEMO.title}</p>
             <p className="first-letter:uppercase text-[#475569]">{fechaDe(datos.fecha)}</p>
           </div>
-          <div className="flex flex-col items-center justify-center rounded-[10px] bg-[#0b1a2e] px-6 py-3 text-[#ffffff]">
+          <div className="flex flex-col items-center justify-center rounded-none bg-[#0b1a2e] px-6 py-3 text-[#ffffff]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               {persona ? `Citación de ${persona.nombre.split(" ")[0]}` : "Citación general"}
             </p>
@@ -188,7 +188,7 @@ export function HojaRodaje({ slug }: { slug: string }) {
                       <td className="py-1">
                         {r.nombre} <span className="text-[#64748b]">({r.personaje})</span>
                         {r.menor && (
-                          <span className="ml-1.5 rounded-[4px] bg-[#fee2e2] px-1 py-px text-[10.5px] font-bold uppercase text-[#b91c1c]">
+                          <span className="ml-1.5 rounded-none bg-[#fee2e2] px-1 py-px text-[10.5px] font-bold uppercase text-[#b91c1c]">
                             Menor
                           </span>
                         )}

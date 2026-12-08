@@ -8,7 +8,7 @@ const LUZ = {
   SIN_DEFINIR: { texto: "Sin definir", Icono: SunMoon, clase: "text-muted-foreground bg-[var(--vidrio-fondo)]" },
 } as const;
 
-const BASE = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap";
+const BASE = "inline-flex items-center gap-1 rounded-none px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap";
 
 export function ChipLuz({ luz }: { luz: TimeOfDay }) {
   const { texto, Icono, clase } = LUZ[luz];

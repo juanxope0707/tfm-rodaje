@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock3, MapPin, Moon, Sun, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, Moon, Sun, XCircle } from "lucide-react";
 import { dias, paginas } from "@/components/chips";
 import type { EstadoPermiso } from "@/content/ejemplos/tipos";
 import { ejemploDe, tituloDe } from "../ejemplo";
@@ -28,8 +28,9 @@ export default async function Localizaciones({ params }: PageProps<"/proyectos/e
             style={{ "--retraso": `${i * 40}ms` } as React.CSSProperties}
           >
             <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[var(--vidrio-fondo)] text-[var(--marca)]">
-                <MapPin aria-hidden className="size-5" />
+              <span className="flex w-11 shrink-0 flex-col items-center border border-border py-1">
+                <span className="etiqueta text-[10px]">Loc.</span>
+                <span className="titular text-[1.2rem] leading-none">{String(i + 1).padStart(2, "0")}</span>
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="titular text-[15px] uppercase">{p.location}</h2>
@@ -40,7 +41,7 @@ export default async function Localizaciones({ params }: PageProps<"/proyectos/e
                 )}
               </div>
               {permiso && (
-                <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold ${permiso.clase}`}>
+                <span className={`inline-flex shrink-0 items-center gap-1 rounded-none px-2 py-1 font-mono text-[11px] uppercase tracking-wide ${permiso.clase}`}>
                   <permiso.Icono aria-hidden className="size-3.5" />
                   {permiso.texto}
                 </span>
@@ -49,31 +50,31 @@ export default async function Localizaciones({ params }: PageProps<"/proyectos/e
 
             <dl className="grid grid-cols-3 gap-2 text-center">
               <div className="superficie px-2 py-2.5">
-                <dt className="text-[11.5px] text-muted-foreground">Escenas</dt>
+                <dt className="etiqueta">Escenas</dt>
                 <dd className="titular text-[1.1rem]">{p.sceneIds.length}</dd>
               </div>
               <div className="superficie px-2 py-2.5">
-                <dt className="text-[11.5px] text-muted-foreground">Páginas</dt>
+                <dt className="etiqueta">Páginas</dt>
                 <dd className="titular text-[1.1rem]">{paginas(p.dayEighths + p.nightEighths).replace(" pág.", "")}</dd>
               </div>
               <div className="superficie px-2 py-2.5">
-                <dt className="text-[11.5px] text-muted-foreground">Jornadas</dt>
+                <dt className="etiqueta">Jornadas</dt>
                 <dd className="titular text-[1.1rem]">{jornadas.join(" y ") || "—"}</dd>
               </div>
             </dl>
 
             <div className="flex flex-wrap gap-2 text-[12.5px]">
               {p.dayEighths > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--dia-fondo)] px-2.5 py-1 font-semibold text-[var(--dia)]">
+                <span className="inline-flex items-center gap-1 rounded-none bg-[var(--dia-fondo)] px-2.5 py-1 font-semibold text-[var(--dia)]">
                   <Sun aria-hidden className="size-3.5" /> {paginas(p.dayEighths)} de día
                 </span>
               )}
               {p.nightEighths > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--noche-fondo)] px-2.5 py-1 font-semibold text-[var(--noche)]">
+                <span className="inline-flex items-center gap-1 rounded-none bg-[var(--noche-fondo)] px-2.5 py-1 font-semibold text-[var(--noche)]">
                   <Moon aria-hidden className="size-3.5" /> {paginas(p.nightEighths)} de noche
                 </span>
               )}
-              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+              <span className="rounded-none border border-border px-2.5 py-1 text-muted-foreground">
                 Estimado: {dias(p.estimatedDays)} de rodaje
               </span>
             </div>
@@ -82,7 +83,7 @@ export default async function Localizaciones({ params }: PageProps<"/proyectos/e
               <p className="text-[12px] font-bold uppercase tracking-wide text-muted-foreground">Decorados del guion</p>
               <ul className="flex flex-wrap gap-1.5">
                 {p.sets.map((s) => (
-                  <li key={s} className="rounded-[8px] bg-[var(--vidrio-fondo)] px-2 py-1 text-[12.5px] font-medium">
+                  <li key={s} className="rounded-none bg-[var(--vidrio-fondo)] px-2 py-1 text-[12.5px] font-medium">
                     {s}
                   </li>
                 ))}

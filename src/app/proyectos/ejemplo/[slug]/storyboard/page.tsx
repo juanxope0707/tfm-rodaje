@@ -83,7 +83,7 @@ export default async function Storyboard({ params }: PageProps<"/proyectos/ejemp
         return (
           <section key={e.id} aria-labelledby={`sb-${e.id}`} className="aparecer flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="titular grid size-7 place-items-center rounded-full bg-[var(--vidrio-fondo)] text-[13px]">{e.order}</span>
+              <span className="titular grid size-7 place-items-center rounded-none bg-[var(--vidrio-fondo)] text-[13px]">{e.order}</span>
               <h2 id={`sb-${e.id}`} className="titular text-[14px] uppercase">
                 {e.heading}
               </h2>
@@ -107,7 +107,7 @@ export default async function Storyboard({ params }: PageProps<"/proyectos/ejemp
                     ) : (
                       <Boceto tipo={p.tipo} />
                     )}
-                    <span className="absolute left-2 top-2 rounded-[6px] bg-[#0b1a2e]/85 px-1.5 py-0.5 text-[11px] font-bold text-[#ffffff]">
+                    <span className="absolute left-2 top-2 rounded-none bg-[#0b1a2e]/85 px-1.5 py-0.5 text-[11px] font-bold text-[#ffffff]">
                       {e.order}.{i + 1} · {p.tipo}
                     </span>
                   </div>

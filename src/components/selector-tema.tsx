@@ -5,7 +5,8 @@ import { useLayoutEffect } from "react";
 
 function temaGuardadoEsOscuro(): boolean {
   const guardado = localStorage.getItem("tema");
-  return guardado ? guardado === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // De serie, la claqueta negra (ADR-013).
+  return guardado ? guardado === "oscuro" : true;
 }
 
 /**
@@ -31,7 +32,7 @@ export function SelectorTema() {
       onClick={cambiar}
       aria-label="Cambiar entre modo claro y oscuro"
       title="Modo claro u oscuro"
-      className="pildora-vidrio grid size-10 shrink-0 place-items-center rounded-full"
+      className="grid size-10 shrink-0 place-items-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
     >
       <Moon aria-hidden className="size-[18px] dark:hidden" />
       <Sun aria-hidden className="hidden size-[18px] dark:block" />

@@ -5,7 +5,7 @@ import { useActionState, useId, useRef, useState } from "react";
 import { crearProyecto, type EstadoNuevo } from "./acciones";
 
 const CAMPO =
-  "w-full rounded-[12px] border border-border bg-[var(--vidrio-fondo)] px-3.5 text-[15px] outline-none transition focus:border-[var(--marca)] focus:ring-2 focus:ring-[var(--marca)]/25";
+  "w-full rounded-none border border-border bg-[var(--vidrio-fondo)] px-3.5 text-[15px] outline-none transition focus:border-[var(--marca)] focus:ring-2 focus:ring-[var(--marca)]/25";
 
 export function FormularioNuevo() {
   const [estado, accion, pendiente] = useActionState<EstadoNuevo, FormData>(crearProyecto, {});
@@ -48,7 +48,7 @@ export function FormularioNuevo() {
               setArchivo(f.name);
             }
           }}
-          className={`flex cursor-pointer flex-col items-center gap-2 rounded-[16px] border-2 border-dashed px-4 py-8 text-center transition ${
+          className={`flex cursor-pointer flex-col items-center gap-2 rounded-none border-2 border-dashed px-4 py-8 text-center transition ${
             arrastrando ? "border-[var(--marca)] bg-[var(--vidrio-hover)]" : "border-border hover:border-[var(--marca)]"
           }`}
         >
@@ -100,7 +100,7 @@ export function FormularioNuevo() {
 
       <div aria-live="polite">
         {estado.error && (
-          <p role="alert" className="rounded-[12px] bg-red-500/10 px-3.5 py-2.5 text-[13.5px] text-red-700 dark:text-red-300">
+          <p role="alert" className="rounded-none bg-red-500/10 px-3.5 py-2.5 text-[13.5px] text-red-700 dark:text-red-300">
             {estado.error}
           </p>
         )}
@@ -109,7 +109,7 @@ export function FormularioNuevo() {
       <button
         type="submit"
         disabled={pendiente}
-        className="boton-marca inline-flex h-11 w-fit items-center gap-2 rounded-full px-6 text-[15px] font-semibold disabled:opacity-70"
+        className="boton-marca inline-flex h-11 w-fit items-center gap-2 rounded-none px-6 text-[15px] font-semibold disabled:opacity-70"
       >
         {pendiente && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
         {pendiente ? "Desglosando…" : "Crear proyecto"}

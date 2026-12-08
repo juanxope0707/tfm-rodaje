@@ -109,6 +109,7 @@ src/
   de tiempo de las funciones de Vercel, y el usuario tiene que ver que avanza (RNF-01).
 
 ### ADR-008 · Sistema visual: cristal líquido con los colores de Juan Paraíso
+- **Estado:** sustituida por ADR-013.
 - **Decisión:** superficies de cristal translúcido (desenfoque, saturación y brillo en el canto)
   sobre un fondo fijo de manchas cian y azul. Paleta del logo de Juan Paraíso: degradado
   `#00BEFF` → `#0080FF`. Modo claro y oscuro con los mismos tokens CSS; claro luminoso sobre un
@@ -178,6 +179,25 @@ src/
   del lector.
 - **Por qué:** con un solo ejemplo, las pantallas acababan escritas para ese corto. El segundo, muy
   distinto, demuestra que funcionan con cualquier guion y prepara el paso a los proyectos guardados.
+
+### ADR-013 · Sistema visual: la claqueta
+- **Decisión:** el diseño sale de la claqueta. Claqueta negra de serie (`#0b0b0b`, texto `#ececea`)
+  y claqueta blanca como modo claro. Un solo color, el rojo de grabar (`--rec`), para la acción
+  principal, la sección activa y lo que pide atención. Paneles planos y rectos, con una línea fina,
+  sin cristal, sin sombras y sin degradados. Las franjas diagonales de la claqueta marcan la cabecera
+  y cada proyecto, que se presenta como su pizarra (producción, dirección, formato y fechas en casillas).
+- **Letra:** Barlow Condensed en mayúsculas para los rótulos, Barlow para el texto y JetBrains Mono
+  para etiquetas y números, como un código de tiempo.
+- **Aberración cromática:** los títulos grandes llevan los canales rojo y azul desplazados (en `em`,
+  para que crezca con el tamaño) y un glitch breve al pasar el ratón. Nunca en el texto de lectura, y
+  el glitch se quita con `prefers-reduced-motion`.
+- **Lo que no cambia:** los colores de las tiras del plan de rodaje (interior y exterior, día y noche)
+  y los de cada departamento, porque son del oficio y dan información.
+- **Cómo:** todo va en los tokens y utilidades de `globals.css` (`superficie`, `vidrio`, `titular`,
+  `etiqueta`, `franjas`, `aberracion`, `glitch`), así que las pantallas heredan el estilo sin tocarlas
+  una a una. Logo nuevo: una claqueta en blanco y negro con el piloto rojo.
+- **Por qué:** con el cristal y el degradado cian, la app se parecía a cualquier otra. La claqueta es
+  del cine y se reconoce a primera vista.
 
 ---
 
