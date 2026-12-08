@@ -1,1 +1,143 @@
-{ "proveedor": null, "vinetas": {} }
+{
+  "proveedor": "OpenAI",
+  "vinetas": {
+    "esc-1-1": {
+      "archivo": "/storyboard/marea-baja/esc-1-1.webp"
+    },
+    "esc-1-2": {
+      "archivo": "/storyboard/marea-baja/esc-1-2.webp"
+    },
+    "esc-2-1": {
+      "archivo": "/storyboard/marea-baja/esc-2-1.webp"
+    },
+    "esc-2-2": {
+      "archivo": "/storyboard/marea-baja/esc-2-2.webp"
+    },
+    "esc-2-3": {
+      "archivo": "/storyboard/marea-baja/esc-2-3.webp"
+    },
+    "esc-3-1": {
+      "archivo": "/storyboard/marea-baja/esc-3-1.webp"
+    },
+    "esc-3-2": {
+      "archivo": "/storyboard/marea-baja/esc-3-2.webp"
+    },
+    "esc-3-3": {
+      "archivo": "/storyboard/marea-baja/esc-3-3.webp"
+    },
+    "esc-4-1": {
+      "archivo": "/storyboard/marea-baja/esc-4-1.webp"
+    },
+    "esc-4-2": {
+      "archivo": "/storyboard/marea-baja/esc-4-2.webp"
+    },
+    "esc-5-1": {
+      "archivo": "/storyboard/marea-baja/esc-5-1.webp"
+    },
+    "esc-5-2": {
+      "archivo": "/storyboard/marea-baja/esc-5-2.webp"
+    },
+    "esc-6-1": {
+      "archivo": "/storyboard/marea-baja/esc-6-1.webp"
+    },
+    "esc-6-2": {
+      "archivo": "/storyboard/marea-baja/esc-6-2.webp"
+    },
+    "esc-7-1": {
+      "archivo": "/storyboard/marea-baja/esc-7-1.webp"
+    },
+    "esc-7-2": {
+      "archivo": "/storyboard/marea-baja/esc-7-2.webp"
+    },
+    "esc-8-1": {
+      "archivo": "/storyboard/marea-baja/esc-8-1.webp"
+    },
+    "esc-9-1": {
+      "archivo": "/storyboard/marea-baja/esc-9-1.webp"
+    },
+    "esc-9-2": {
+      "archivo": "/storyboard/marea-baja/esc-9-2.webp"
+    },
+    "esc-10-1": {
+      "archivo": "/storyboard/marea-baja/esc-10-1.webp"
+    },
+    "esc-10-2": {
+      "archivo": "/storyboard/marea-baja/esc-10-2.webp"
+    },
+    "esc-10-3": {
+      "archivo": "/storyboard/marea-baja/esc-10-3.webp"
+    },
+    "esc-11-1": {
+      "archivo": "/storyboard/marea-baja/esc-11-1.webp"
+    },
+    "esc-11-2": {
+      "archivo": "/storyboard/marea-baja/esc-11-2.webp"
+    },
+    "esc-12-1": {
+      "archivo": "/storyboard/marea-baja/esc-12-1.webp"
+    },
+    "esc-13-1": {
+      "archivo": "/storyboard/marea-baja/esc-13-1.webp"
+    },
+    "esc-14-1": {
+      "archivo": "/storyboard/marea-baja/esc-14-1.webp"
+    },
+    "esc-15-1": {
+      "archivo": "/storyboard/marea-baja/esc-15-1.webp"
+    },
+    "esc-15-2": {
+      "archivo": "/storyboard/marea-baja/esc-15-2.webp"
+    },
+    "esc-15-3": {
+      "archivo": "/storyboard/marea-baja/esc-15-3.webp"
+    },
+    "esc-16-1": {
+      "archivo": "/storyboard/marea-baja/esc-16-1.webp"
+    },
+    "esc-16-2": {
+      "archivo": "/storyboard/marea-baja/esc-16-2.webp"
+    },
+    "esc-17-1": {
+      "archivo": "/storyboard/marea-baja/esc-17-1.webp"
+    },
+    "esc-18-1": {
+      "archivo": "/storyboard/marea-baja/esc-18-1.webp"
+    },
+    "esc-19-1": {
+      "archivo": "/storyboard/marea-baja/esc-19-1.webp"
+    },
+    "esc-20-1": {
+      "archivo": "/storyboard/marea-baja/esc-20-1.webp"
+    },
+    "esc-21-1": {
+      "archivo": "/storyboard/marea-baja/esc-21-1.webp"
+    },
+    "esc-21-2": {
+      "archivo": "/storyboard/marea-baja/esc-21-2.webp"
+    },
+    "esc-22-1": {
+      "archivo": "/storyboard/marea-baja/esc-22-1.webp"
+    },
+    "esc-22-2": {
+      "archivo": "/storyboard/marea-baja/esc-22-2.webp"
+    },
+    "esc-23-1": {
+      "archivo": "/storyboard/marea-baja/esc-23-1.webp"
+    },
+    "esc-23-2": {
+      "archivo": "/storyboard/marea-baja/esc-23-2.webp"
+    },
+    "esc-24-1": {
+      "archivo": "/storyboard/marea-baja/esc-24-1.webp"
+    },
+    "esc-25-1": {
+      "archivo": "/storyboard/marea-baja/esc-25-1.webp"
+    },
+    "esc-25-2": {
+      "archivo": "/storyboard/marea-baja/esc-25-2.webp"
+    },
+    "esc-25-3": {
+      "archivo": "/storyboard/marea-baja/esc-25-3.webp"
+    }
+  }
+}

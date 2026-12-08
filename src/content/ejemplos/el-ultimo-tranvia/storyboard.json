@@ -1,1 +1,17 @@
-{ "proveedor": null, "vinetas": {} }
+{
+  "proveedor": "OpenAI",
+  "vinetas": {
+    "esc-1-1": {
+      "archivo": "/storyboard/el-ultimo-tranvia/esc-1-1.webp"
+    },
+    "esc-1-2": {
+      "archivo": "/storyboard/el-ultimo-tranvia/esc-1-2.webp"
+    },
+    "esc-2-1": {
+      "archivo": "/storyboard/el-ultimo-tranvia/esc-2-1.webp"
+    },
+    "esc-2-2": {
+      "archivo": "/storyboard/el-ultimo-tranvia/esc-2-2.webp"
+    }
+  }
+}

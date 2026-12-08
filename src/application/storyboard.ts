@@ -74,6 +74,7 @@ export function promptVineta(datos: DatosVineta): string {
     lineas.push(
       "Characters, drawn exactly like in the reference sheets (same face, age and hair; clothes as the action says):",
       ...datos.personajes.map((p) => `- ${p.nombre}: ${p.descripcion}`),
+      "Place them only where the action puts them: if they travel in a vehicle or are inside a building, they are inside it, small or barely visible; do not add them standing in the frame.",
     );
   }
   return lineas.join("\n");

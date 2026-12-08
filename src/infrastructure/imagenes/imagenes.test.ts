@@ -14,16 +14,16 @@ function respuesta(cuerpo: unknown, status = 200) {
 describe("GeneradorOpenAI", () => {
   it("sin referencias usa generations con el tamaño apaisado", async () => {
     const pedir = respuesta({ data: [{ b64_json: B64 }] });
-    const resultado = await new GeneradorOpenAI("k", "gpt-image-1", pedir).generar(SIN_REF);
+    const resultado = await new GeneradorOpenAI("k", "gpt-image-2", pedir).generar(SIN_REF);
     expect(resultado).toEqual({ ok: true, imagen: new Uint8Array([137, 80, 78, 71]), tipo: "image/png" });
     const [url, init] = pedir.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/images/generations");
-    expect(JSON.parse(init.body as string)).toMatchObject({ model: "gpt-image-1", size: "1536x1024" });
+    expect(JSON.parse(init.body as string)).toMatchObject({ model: "gpt-image-2", size: "1536x1024" });
   });
 
   it("con referencias usa edits y las manda como imágenes", async () => {
     const pedir = respuesta({ data: [{ b64_json: B64 }] });
-    await new GeneradorOpenAI("k", "gpt-image-1", pedir).generar(CON_REF);
+    await new GeneradorOpenAI("k", "gpt-image-2", pedir).generar(CON_REF);
     const [url, init] = pedir.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/images/edits");
     const form = init.body as FormData;

@@ -31,6 +31,10 @@ describe("promptVineta", () => {
     expect(promptVineta(PLANO)).toContain("- ROSA: percebeira de 68 años, pelo blanco corto");
   });
 
+  it("los personajes solo salen donde los pone la acción (dentro de un coche, fuera de cuadro)", () => {
+    expect(promptVineta(PLANO)).toContain("Place them only where the action puts them");
+  });
+
   it("sin personajes no habla de fichas", () => {
     expect(promptVineta({ ...PLANO, tamano: "PD", personajes: [] })).not.toContain("reference sheets");
   });

@@ -85,7 +85,7 @@ src/
 - **Decisión:** dos puertos, `ScriptAnalyzer` (texto) e `ImageGenerator` (imágenes).
   - Texto: Claude, con salida estructurada que se valida con Zod antes de usarla.
   - Imágenes: `GeneradorImagenes` (`src/application/storyboard.ts`) con dos adaptadores, OpenAI
-    (`gpt-image-1`) y Gemini (`gemini-2.5-flash-image`), los dos con imágenes de referencia. Primero se
+    (`gpt-image-2`) y Gemini (`gemini-2.5-flash-image`), los dos con imágenes de referencia. Primero se
     dibuja una ficha por personaje y luego cada viñeta lleva las fichas de quien sale, para que los
     personajes se parezcan en todas. Los modelos se cambian con `OPENAI_IMAGE_MODEL` y `GEMINI_IMAGE_MODEL`.
   - Si el proveedor rechaza o falla, la viñeta guarda el motivo y se enseña (RF-16); el resto sigue.

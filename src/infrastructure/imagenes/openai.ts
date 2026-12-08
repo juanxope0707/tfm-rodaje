@@ -10,7 +10,7 @@ export class GeneradorOpenAI implements GeneradorImagenes {
 
   constructor(
     private readonly clave: string,
-    private readonly modelo = "gpt-image-1",
+    private readonly modelo = "gpt-image-2",
     private readonly pedir: typeof fetch = fetch,
   ) {}
 
