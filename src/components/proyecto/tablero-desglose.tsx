@@ -1,21 +1,21 @@
 "use client";
 
-import { Check, RotateCcw, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Check, ClipboardList, RotateCcw, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
 import { ChipLuz, paginas } from "@/components/chips";
-import { DEPARTAMENTOS, type Departamento } from "@/content/ejemplos/tipos";
-import { colorTira, consultas } from "./datos-ejemplo";
+import { DEPARTAMENTOS, type Departamento, type ProyectoEjemplo } from "@/content/ejemplos/tipos";
+import { colorTira, consultasDe } from "./datos-ejemplo";
 import { useConseguidas } from "./guardado-local";
 
 const ORDEN = Object.keys(DEPARTAMENTOS) as Departamento[];
 
 /** Hojas de desglose por escena, con filtro por departamento. Las casillas se guardan en el navegador. */
-export function TableroDesglose({ slug }: { slug: string }) {
-  const { proyecto, escenas, jornadaDe, numeroReparto, repartoDe } = consultas(slug);
+export function TableroDesglose({ proyecto: espacio }: { proyecto: ProyectoEjemplo }) {
+  const { proyecto, escenas, jornadaDe, numeroReparto, repartoDe } = useMemo(() => consultasDe(espacio), [espacio]);
   const NECESIDADES = proyecto.necesidades;
   const [filtro, setFiltro] = useState<Departamento | null>(null);
   const [soloPendientes, setSoloPendientes] = useState(false);
-  const [conseguida, alternar, reiniciar] = useConseguidas(slug);
+  const [conseguida, alternar, reiniciar] = useConseguidas(espacio);
 
   const visibles = NECESIDADES.filter(
     (n) => (!filtro || n.departamento === filtro) && (!soloPendientes || !conseguida(n)),
@@ -24,65 +24,72 @@ export function TableroDesglose({ slug }: { slug: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por departamento">
-        <button
-          type="button"
-          onClick={() => setFiltro(null)}
-          aria-pressed={filtro === null}
-          className={`h-8 rounded-none px-3 text-[13px] font-semibold transition-colors ${
-            filtro === null ? "boton-marca" : "border border-border hover:bg-[var(--vidrio-hover)]"
-          }`}
-        >
-          Todos
-        </button>
-        {ORDEN.filter((d) => d !== "reparto").map((d) => (
-          <button
-            key={d}
-            type="button"
-            onClick={() => setFiltro(filtro === d ? null : d)}
-            aria-pressed={filtro === d}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-none border px-3 text-[13px] font-medium transition-colors ${
-              filtro === d ? "border-transparent text-[#ffffff]" : "border-border hover:bg-[var(--vidrio-hover)]"
-            }`}
-            style={filtro === d ? { background: DEPARTAMENTOS[d].color } : undefined}
-          >
-            {filtro !== d && <span aria-hidden className="size-2 rounded-none" style={{ background: DEPARTAMENTOS[d].color }} />}
-            {DEPARTAMENTOS[d].nombre}
-          </button>
-        ))}
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={soloPendientes}
-            onChange={(e) => setSoloPendientes(e.target.checked)}
-            className="size-4 accent-[var(--marca)]"
-          />
-          Solo lo que falta
-        </label>
-      </div>
+      {NECESIDADES.length === 0 ? (
+        <SinNecesidades />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por departamento">
+            <button
+              type="button"
+              onClick={() => setFiltro(null)}
+              aria-pressed={filtro === null}
+              className={`h-8 rounded-none px-3 text-[13px] font-semibold transition-colors ${
+                filtro === null ? "boton-marca" : "border border-border hover:bg-[var(--vidrio-hover)]"
+              }`}
+            >
+              Todos
+            </button>
+            {ORDEN.filter((d) => d !== "reparto").map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setFiltro(filtro === d ? null : d)}
+                aria-pressed={filtro === d}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-none border px-3 text-[13px] font-medium transition-colors ${
+                  filtro === d ? "border-transparent text-[#ffffff]" : "border-border hover:bg-[var(--vidrio-hover)]"
+                }`}
+                style={filtro === d ? { background: DEPARTAMENTOS[d].color } : undefined}
+              >
+                {filtro !== d && <span aria-hidden className="size-2 rounded-none" style={{ background: DEPARTAMENTOS[d].color }} />}
+                {DEPARTAMENTOS[d].nombre}
+              </button>
+            ))}
+            <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={soloPendientes}
+                onChange={(e) => setSoloPendientes(e.target.checked)}
+                className="size-4 accent-[var(--marca)]"
+              />
+              Solo lo que falta
+            </label>
+          </div>
 
-      <div className="superficie flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <span className="titular text-[14px]">
-          {hechas} de {NECESIDADES.length} necesidades conseguidas
-        </span>
-        <span
-          role="progressbar"
-          aria-label="Necesidades conseguidas"
-          aria-valuemin={0}
-          aria-valuemax={NECESIDADES.length}
-          aria-valuenow={hechas}
-          className="h-2 min-w-40 flex-1 overflow-hidden rounded-none bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
-        >
-          <span className="block h-full rounded-none bg-emerald-500 transition-[width]" style={{ width: `${(hechas / NECESIDADES.length) * 100}%` }} />
-        </span>
-        <button
-          type="button"
-          onClick={reiniciar}
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted-foreground hover:text-foreground"
-        >
-          <RotateCcw aria-hidden className="size-3.5" /> Deshacer mis marcas
-        </button>
-      </div>
+          <div className="superficie flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <span className="titular text-[14px]">
+              {hechas} de {NECESIDADES.length} necesidades conseguidas
+            </span>
+            <span
+              role="progressbar"
+              aria-label="Necesidades conseguidas"
+              aria-valuemin={0}
+              aria-valuemax={NECESIDADES.length}
+              aria-valuenow={hechas}
+              className="h-2 min-w-40 flex-1 overflow-hidden rounded-none bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]"
+            >
+              <span className="block h-full rounded-none bg-emerald-500 transition-[width]" style={{ width: `${(hechas / NECESIDADES.length) * 100}%` }} />
+            </span>
+            <button
+              type="button"
+              onClick={reiniciar}
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw aria-hidden className="size-3.5" /> Deshacer mis marcas
+            </button>
+          </div>
+
+        </>
+      )}
 
       <ol className="flex flex-col gap-3">
         {escenas.map((e) => {
@@ -173,6 +180,23 @@ function Bloque({ departamento, children }: { departamento: Departamento; childr
         {nombre}
       </p>
       <ul className="flex flex-col gap-1">{children}</ul>
+    </div>
+  );
+}
+
+/** Un proyecto guardado aún sin necesidades: se dice qué falta en lugar de enseñar una lista vacía. */
+function SinNecesidades() {
+  return (
+    <div className="superficie flex items-start gap-3 p-4 text-[13.5px]">
+      <ClipboardList aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+      <div className="flex flex-col gap-1">
+        <p className="titular text-[14px]">Todavía no hay necesidades</p>
+        <p className="text-muted-foreground">
+          Abajo está el desglose de cada escena con lo que ya sale del guion: localización, día o noche, páginas y quién
+          habla. El attrezzo, el vestuario, los vehículos y lo demás aparecerán aquí cuando la IA lea el guion, y cada
+          cosa se podrá marcar como conseguida.
+        </p>
+      </div>
     </div>
   );
 }

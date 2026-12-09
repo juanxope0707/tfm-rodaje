@@ -2,16 +2,19 @@
 
 import { Link2, Printer } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { paginas } from "@/components/chips";
-import { DEPARTAMENTOS, type Departamento } from "@/content/ejemplos/tipos";
-import { consultas, fechaDe, horaMas } from "./datos-ejemplo";
+import { DEPARTAMENTOS, type Departamento, type ProyectoEjemplo } from "@/content/ejemplos/tipos";
+import { consultasDe, fechaDe, horaMas } from "./datos-ejemplo";
 
 const TODOS = "todos";
 
 /** Hoja de rodaje de una jornada. "Ver como" la recorta a lo que necesita cada intérprete. */
-export function HojaRodaje({ slug }: { slug: string }) {
-  const { proyecto, citacionDe, horarioDe, necesidadesDe, numeroReparto, repartoDe, sitioReal } = consultas(slug);
+export function HojaRodaje({ proyecto: espacio }: { proyecto: ProyectoEjemplo }) {
+  const { proyecto, citacionDe, horarioDe, necesidadesDe, numeroReparto, repartoDe, sitioReal } = useMemo(
+    () => consultasDe(espacio),
+    [espacio],
+  );
   const { analisis: DEMO, equipo: EQUIPO, jornadas: JORNADAS, reparto: REPARTO } = proyecto;
   const params = useSearchParams();
   const pedida = Number(params.get("jornada"));

@@ -11,7 +11,7 @@ export default async function Hojas({ params }: PageProps<"/proyectos/ejemplo/[s
   // La jornada llega en la URL (?jornada=2): se lee en el cliente, dentro de Suspense
   return (
     <Suspense fallback={<div className="superficie h-[480px] animate-pulse opacity-60" />}>
-      <HojaRodaje slug={proyecto.slug} />
+      <HojaRodaje proyecto={proyecto} />
     </Suspense>
   );
 }

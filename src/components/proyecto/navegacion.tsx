@@ -26,13 +26,19 @@ const SECCIONES = [
   { ruta: "/storyboard", texto: "Storyboard", Icono: Images },
 ] as const;
 
-/** Menú del espacio de un proyecto: columna en el ordenador, carril deslizable en el móvil. */
-export function NavegacionProyecto({ base }: { base: string }) {
+export type Seccion = (typeof SECCIONES)[number]["ruta"];
+
+/**
+ * Menú del espacio de un proyecto: columna en el ordenador, carril deslizable en el móvil.
+ * `secciones` deja solo algunas (un proyecto guardado aún no tiene equipo, presupuesto ni storyboard).
+ */
+export function NavegacionProyecto({ base, secciones }: { base: string; secciones?: readonly Seccion[] }) {
   const ruta = usePathname();
+  const visibles = secciones ? SECCIONES.filter((s) => secciones.includes(s.ruta)) : SECCIONES;
   return (
     <nav aria-label="Secciones del proyecto" className="lg:sticky lg:top-20">
       <ul className="carril flex w-full lg:flex-col lg:border-b-0 lg:border-l lg:border-border">
-        {SECCIONES.map(({ ruta: r, texto, Icono }, i) => {
+        {visibles.map(({ ruta: r, texto, Icono }, i) => {
           const href = base + r;
           const activa = ruta === href;
           return (

@@ -41,8 +41,11 @@ export type FilaHorario =
   | { tipo: "escena"; hora: string; escena: SceneBreakdown; minutos: number }
   | { tipo: "pausa"; hora: string; texto: string; minutos: number };
 
-/** Consultas sobre un proyecto de ejemplo que usan varias secciones del espacio de trabajo. */
-function crearConsultas(p: ProyectoEjemplo) {
+/**
+ * Consultas que usan varias secciones del espacio de trabajo. Valen igual para un ejemplo que para
+ * un proyecto guardado (ver `proyecto-guardado.ts`): solo miran los datos, no de dónde salen.
+ */
+export function consultasDe(p: ProyectoEjemplo) {
   const { analisis } = p;
   const porId = new Map(analisis.scenes.map((e) => [e.id, e]));
 
@@ -127,7 +130,7 @@ function crearConsultas(p: ProyectoEjemplo) {
   };
 }
 
-export type Consultas = ReturnType<typeof crearConsultas>;
+export type Consultas = ReturnType<typeof consultasDe>;
 
 const CACHE = new Map<string, Consultas>();
 
@@ -137,7 +140,7 @@ export function consultas(slug: string): Consultas {
   if (!c) {
     const p = ejemploPorSlug(slug);
     if (!p) throw new Error(`No existe el proyecto de ejemplo ${slug}`);
-    c = crearConsultas(p);
+    c = consultasDe(p);
     CACHE.set(slug, c);
   }
   return c;

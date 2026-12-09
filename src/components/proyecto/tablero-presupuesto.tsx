@@ -1,8 +1,7 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
-import type { LineaPresupuesto } from "@/content/ejemplos/tipos";
-import { consultas } from "./datos-ejemplo";
+import type { LineaPresupuesto, ProyectoEjemplo } from "@/content/ejemplos/tipos";
 import { useConseguidas, useGuardado } from "./guardado-local";
 
 type Cambios = Record<string, { cantidad?: number; precio?: number }>;
@@ -15,12 +14,12 @@ const CAMPO =
   "h-8 w-full rounded-none border border-transparent bg-transparent px-2 text-right tabular-nums outline-none transition hover:border-border focus:border-[var(--marca)] focus:bg-[var(--vidrio-fondo)]";
 
 /** Presupuesto por capítulos. Cantidades y precios se pueden cambiar y se guardan en el navegador. */
-export function TableroPresupuesto({ slug }: { slug: string }) {
-  const { proyecto } = consultas(slug);
+export function TableroPresupuesto({ proyecto }: { proyecto: ProyectoEjemplo }) {
+  const { slug } = proyecto;
   const { capitulos: CAPITULOS, imprevistos: IMPREVISTOS } = proyecto.presupuesto;
   const NECESIDADES = proyecto.necesidades;
   const [cambios, guardar] = useGuardado<Cambios>(`${slug}:presupuesto`, SIN_CAMBIOS);
-  const [conseguida] = useConseguidas(slug);
+  const [conseguida] = useConseguidas(proyecto);
 
   const valor = (l: LineaPresupuesto) => ({
     cantidad: cambios[l.id]?.cantidad ?? l.cantidad,

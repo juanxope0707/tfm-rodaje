@@ -7,5 +7,5 @@ export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug
 
 export default async function Desglose({ params }: PageProps<"/proyectos/ejemplo/[slug]/desglose">) {
   const { proyecto } = await ejemploDe(params);
-  return <TableroDesglose slug={proyecto.slug} />;
+  return <TableroDesglose proyecto={proyecto} />;
 }

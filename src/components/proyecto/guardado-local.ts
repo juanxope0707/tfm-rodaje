@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { Necesidad } from "@/content/ejemplos/tipos";
-import { consultas } from "./datos-ejemplo";
+import type { Necesidad, ProyectoEjemplo } from "@/content/ejemplos/tipos";
 
 /**
  * Estado del prototipo guardado en el navegador (localStorage), para que lo que se marca o se
@@ -51,11 +50,11 @@ export const claveNecesidad = (n: { escenaId: string; texto: string }) => `${n.e
 
 const INICIALES = new Map<string, Conseguidas>();
 
-/** Lo que el ejemplo trae ya conseguido. Una sola vez por proyecto, para que sea estable. */
-function conseguidasIniciales(slug: string): Conseguidas {
+/** Lo que el proyecto trae ya conseguido. Una sola vez por proyecto, para que sea estable. */
+function conseguidasIniciales(proyecto: ProyectoEjemplo): Conseguidas {
+  const { slug } = proyecto;
   let inicial = INICIALES.get(slug);
   if (!inicial) {
-    const { proyecto } = consultas(slug);
     inicial = Object.fromEntries(proyecto.necesidades.map((n) => [claveNecesidad(n), n.estado === "conseguido"]));
     INICIALES.set(slug, inicial);
   }
@@ -64,11 +63,11 @@ function conseguidasIniciales(slug: string): Conseguidas {
 
 /**
  * Qué necesidades están ya conseguidas, y cómo marcar o desmarcar una. Lo comparten desglose y
- * presupuesto. Cada proyecto de ejemplo guarda sus marcas aparte.
+ * presupuesto. Cada proyecto guarda sus marcas aparte.
  */
-export function useConseguidas(slug: string): [(n: Necesidad) => boolean, (n: Necesidad) => void, () => void] {
-  const inicial = conseguidasIniciales(slug);
-  const [mapa, guardar] = useGuardado<Conseguidas>(`${slug}:conseguidas`, inicial);
+export function useConseguidas(proyecto: ProyectoEjemplo): [(n: Necesidad) => boolean, (n: Necesidad) => void, () => void] {
+  const inicial = conseguidasIniciales(proyecto);
+  const [mapa, guardar] = useGuardado<Conseguidas>(`${proyecto.slug}:conseguidas`, inicial);
   const tiene = useCallback((n: Necesidad) => Boolean(mapa[claveNecesidad(n)]), [mapa]);
   const alternar = useCallback(
     (n: Necesidad) => guardar({ ...mapa, [claveNecesidad(n)]: !mapa[claveNecesidad(n)] }),

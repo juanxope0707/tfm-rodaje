@@ -1,9 +1,10 @@
 "use client";
 
 import { AlertTriangle, GripVertical, Moon, Plus, RotateCcw, Sun } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { paginas } from "@/components/chips";
-import { colorTira, consultas, fechaDe, type Consultas } from "./datos-ejemplo";
+import type { ProyectoEjemplo } from "@/content/ejemplos/tipos";
+import { colorTira, consultasDe, fechaDe, type Consultas } from "./datos-ejemplo";
 
 type Dia = { clave: number; escenas: string[] };
 
@@ -25,8 +26,8 @@ function avisosDe({ proyecto, escena }: Consultas, ids: string[]): string[] {
 }
 
 /** Plan de rodaje en tiras: se arrastran entre jornadas y los avisos se recalculan al momento. */
-export function TableroPlan({ slug }: { slug: string }) {
-  const c = consultas(slug);
+export function TableroPlan({ proyecto: espacio }: { proyecto: ProyectoEjemplo }) {
+  const c = useMemo(() => consultasDe(espacio), [espacio]);
   const { proyecto, escena, numeroReparto, repartoDe } = c;
   const inicial = () => propuesta(c);
   const [dias, setDias] = useState<Dia[]>(inicial);

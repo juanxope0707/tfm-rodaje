@@ -199,6 +199,23 @@ src/
 - **Por qué:** con el cristal y el degradado cian, la app se parecía a cualquier otra. La claqueta es
   del cine y se reconoce a primera vista.
 
+### ADR-014 · Los proyectos guardados usan el espacio de trabajo de los ejemplos
+- **Decisión:** `/proyectos/[id]` tiene la misma pizarra, el mismo menú y las mismas pantallas que los
+  ejemplos (ADR-011). Un proyecto guardado se convierte a la forma de un ejemplo con
+  `espacioDeProyecto` (`components/proyecto/proyecto-guardado.ts`): el desglose y el plan se recalculan
+  con el dominio (ADR-002) y lo que aún no se guarda en la base de datos (necesidades, reparto, equipo,
+  sitios reales, fechas, storyboard y presupuesto) queda vacío. Las pantallas reciben los datos del
+  proyecto, no un slug, y piden sus consultas a `consultasDe(proyecto)`, así que no saben de dónde salen.
+- **Secciones:** resumen, guion, desglose, plan, localizaciones y hojas. Equipo, presupuesto y
+  storyboard no salen en el menú hasta que tengan datos guardados.
+- **Vacío y explicado:** cada pantalla dice qué falta y dónde aparecerá (sin necesidades, sin fechas,
+  sin hojas), nunca rellena con datos de ejemplo. El plan avisa de que mover tiras aún no se guarda.
+- **Lectura:** el layout y la página piden el proyecto a la vez; `cache` de React hace una sola
+  lectura por petición. Todo va dentro de `Suspense` porque depende de la sesión (`cacheComponents`).
+  Si la RLS no deja verlo, 404.
+- **Por qué:** una sola versión de cada pantalla. Lo que se construya para un proyecto real lo ven
+  también los ejemplos, y al revés.
+
 ---
 
 ## 3. Modelo de datos
