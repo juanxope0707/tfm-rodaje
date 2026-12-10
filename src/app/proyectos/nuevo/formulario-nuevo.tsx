@@ -4,6 +4,16 @@ import { FileText, LoaderCircle, Upload, X } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
 import { crearProyecto, type EstadoNuevo } from "./acciones";
 
+const MB = 1_000_000;
+
+/** Mismos límites que comprueba el servidor (RF-01): así el aviso llega antes de subir nada. */
+function avisoDeTamano(f: File): string | null {
+  const esPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+  if (esPdf && f.size > 5 * MB) return "El PDF pasa de 5 MB. El guion de un corto ocupa mucho menos: expórtalo sin imágenes.";
+  if (!esPdf && f.size > MB) return "El archivo pasa de 1 MB. Un corto en Fountain ocupa mucho menos.";
+  return null;
+}
+
 const CAMPO =
   "w-full rounded-none border border-border bg-[var(--vidrio-fondo)] px-3.5 text-[15px] outline-none transition focus:border-[var(--marca)] focus:ring-2 focus:ring-[var(--marca)]/25";
 
@@ -11,12 +21,20 @@ export function FormularioNuevo() {
   const [estado, accion, pendiente] = useActionState<EstadoNuevo, FormData>(crearProyecto, {});
   const [archivo, setArchivo] = useState<string | null>(null);
   const [arrastrando, setArrastrando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const id = useId();
 
   function quitar() {
     if (entrada.current) entrada.current.value = "";
     setArchivo(null);
+  }
+
+  function elegir(f: File | undefined) {
+    const problema = f ? avisoDeTamano(f) : null;
+    setAviso(problema);
+    if (!f || problema) quitar();
+    else setArchivo(f.name);
   }
 
   return (
@@ -45,7 +63,7 @@ export function FormularioNuevo() {
               const dt = new DataTransfer();
               dt.items.add(f);
               entrada.current.files = dt.files;
-              setArchivo(f.name);
+              elegir(f);
             }
           }}
           className={`flex cursor-pointer flex-col items-center gap-2 rounded-none border-2 border-dashed px-4 py-8 text-center transition ${
@@ -61,7 +79,7 @@ export function FormularioNuevo() {
             <>
               <Upload aria-hidden className="size-7 text-[var(--marca)]" />
               <span className="font-semibold">Arrastra el archivo aquí o haz clic para elegirlo</span>
-              <span className="text-[13px] text-muted-foreground">Fountain (.fountain o .txt), hasta 1 MB</span>
+              <span className="text-[13px] text-muted-foreground">PDF con texto (hasta 5 MB y 40 páginas) o Fountain (.fountain o .txt, hasta 1 MB)</span>
             </>
           )}
         </label>
@@ -70,9 +88,9 @@ export function FormularioNuevo() {
           id={`${id}-archivo`}
           name="archivo"
           type="file"
-          accept=".fountain,.spmd,.txt,text/plain"
+          accept=".pdf,application/pdf,.fountain,.spmd,.txt,text/plain"
           className="sr-only"
-          onChange={(e) => setArchivo(e.target.files?.[0]?.name ?? null)}
+          onChange={(e) => elegir(e.target.files?.[0])}
         />
         {archivo && (
           <button
@@ -99,9 +117,9 @@ export function FormularioNuevo() {
       )}
 
       <div aria-live="polite">
-        {estado.error && (
+        {(aviso ?? estado.error) && (
           <p role="alert" className="rounded-none bg-red-500/10 px-3.5 py-2.5 text-[13.5px] text-red-700 dark:text-red-300">
-            {estado.error}
+            {aviso ?? estado.error}
           </p>
         )}
       </div>

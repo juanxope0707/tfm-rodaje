@@ -40,7 +40,7 @@ export default function Inicio() {
                 <span className="flex flex-col gap-1.5">
                   <span className="titular text-[1.6rem] leading-none">Nuevo proyecto</span>
                   <span className="text-[13.5px] text-muted-foreground">
-                    Sube el guion en Fountain o pégalo. En unos segundos tienes el desglose.
+                    Sube el guion en PDF o en Fountain, o pégalo. En unos segundos tienes el desglose.
                   </span>
                 </span>
                 <span aria-hidden className="boton-marca grid size-12 shrink-0 place-items-center">

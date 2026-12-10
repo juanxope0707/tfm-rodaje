@@ -17,8 +17,9 @@ export default function NuevoProyecto() {
         <FormularioNuevo />
       </div>
       <p className="text-[13px] text-muted-foreground">
-        ¿No tienes el guion en Fountain? Casi todos los programas de guion lo exportan (Highland, Fade In, WriterDuet,
-        Final Draft con conversor). Es texto plano: también vale escribirlo a mano.
+        Vale el PDF que exporta cualquier programa de guion (Final Draft, Fade In, WriterDuet, Highland). Un PDF
+        escaneado no se puede leer: es una imagen de cada página. Fountain es texto plano y también vale escribirlo a
+        mano.
       </p>
     </div>
   );

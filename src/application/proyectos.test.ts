@@ -80,6 +80,12 @@ describe("createProjectFromScript", () => {
     expect(repo.guardado!.title).toBe("la noche larga");
   });
 
+  it("el nombre de un PDF también sirve de título, sin la extensión", async () => {
+    const repo = new RepositorioFalso();
+    await createProjectFromScript(repo, { fileName: "Marea_baja.PDF", source: "INT. BAR - NOCHE\n\nEntra.\n" });
+    expect(repo.guardado!.title).toBe("Marea baja");
+  });
+
   it("si el nombre del archivo no deja nada, 'Sin título'", async () => {
     const repo = new RepositorioFalso();
     await createProjectFromScript(repo, { fileName: ".txt", source: "INT. BAR - NOCHE\n\nEntra.\n" });

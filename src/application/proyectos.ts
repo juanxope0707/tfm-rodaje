@@ -84,7 +84,7 @@ export type NewProjectInput = z.input<typeof NewProjectInput>;
 export type CreateResult = { ok: true; id: string } | { ok: false; error: string };
 
 function titleFromFileName(fileName: string): string {
-  return fileName.replace(/\.(fountain|spmd|txt)$/i, "").replace(/[_-]+/g, " ").trim() || "Sin título";
+  return fileName.replace(/\.(fountain|spmd|txt|pdf)$/i, "").replace(/[_-]+/g, " ").trim() || "Sin título";
 }
 
 export async function createProjectFromScript(

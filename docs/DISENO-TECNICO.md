@@ -216,6 +216,29 @@ src/
 - **Por qué:** una sola versión de cada pantalla. Lo que se construya para un proyecto real lo ven
   también los ejemplos, y al revés.
 
+### ADR-015 · Guion en PDF: se lee el texto con su posición y se pasa a Fountain
+- **Decisión:** un PDF se convierte a Fountain y entra por el mismo lector que el resto (ADR-003). Tres
+  piezas: `pdfToFountain` en el dominio (`domain/pdf-layout.ts`, función pura) rehace las líneas con la
+  posición de cada trozo de texto, quita números de página y avisos de continuación (CONTINÚA, MORE),
+  deduce las líneas en blanco por el interlineado y distingue personaje de acción por la sangría; el
+  puerto `PdfReader` y el caso de uso `scriptFromPdf` (`application/guion-pdf.ts`) hacen las comprobaciones;
+  y el adaptador `LectorPdfUnpdf` (`infrastructure/pdf/unpdf.ts`) saca el texto con unpdf.
+- **Comprobaciones, en este orden:** tamaño (5 MB), firma `%PDF-` en el contenido (no basta la
+  extensión), que se pueda abrir (dañado o con contraseña), páginas (40, contadas antes de leer el
+  texto) y que tenga texto: con menos de 20 letras por página es un escaneado y se rechaza explicando
+  por qué, sin crear proyecto. El formulario avisa del tamaño antes de subir, y las Server Actions
+  admiten 6 MB (`experimental.serverActions.bodySizeLimit`).
+- **Portada:** si la primera página no tiene escenas y las demás sí, su primera línea es el título y la
+  línea de "Guion de" o "Escrito por" da el autor.
+- **Lo que no se intenta:** OCR de escaneados (otra dependencia pesada y errores en nombres y
+  encabezados) ni leer negritas o subrayados. Se guarda el Fountain resultante, que es lo que se ve en
+  la sección de guion.
+- **Por qué unpdf:** lleva PDF.js sin dependencias nativas, funciona en Node y en Vercel, está
+  mantenido y da cada trozo con sus coordenadas, que es lo que hace falta para la maqueta de guion.
+- **Pruebas:** el dominio con páginas simuladas (100 %), el caso de uso con un doble del puerto y el
+  adaptador con PDF reales que escribe `pdf-de-prueba.ts` (Courier 12, con portada y números de
+  escena), así no se guardan PDF binarios en el repositorio.
+
 ---
 
 ## 3. Modelo de datos
@@ -255,7 +278,7 @@ erDiagram
 | Riesgo | Medida |
 |---|---|
 | Acceso a proyectos ajenos | RLS en todas las tablas + test de acceso cruzado (RNF-06) |
-| Subida de ficheros | Tipo comprobado por contenido (texto UTF-8 sin bytes binarios), no solo por extensión. Fountain: máximo 1 MB. PDF (cuando llegue): 5 MB y 40 páginas |
+| Subida de ficheros | Tipo comprobado por contenido (texto UTF-8 sin bytes binarios), no solo por extensión. Fountain: máximo 1 MB. PDF: firma `%PDF-`, 5 MB y 40 páginas contadas antes de leer el texto (ADR-015) |
 | Cuentas sin confirmar el correo | Aceptado en desarrollo (ADR-010). Antes de abrir al público: confirmación con SMTP propio y límite de altas |
 | Inyección de prompt en el guion (OWASP LLM01) | El guion va como dato delimitado, la IA no tiene herramientas, la salida se valida con Zod y nada de lo que devuelve se ejecuta |
 | Consumo sin límites (OWASP LLM10) | Cuenta obligatoria para usar IA, contador diario por usuario y demo pregenerada |
