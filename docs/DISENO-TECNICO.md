@@ -203,8 +203,8 @@ src/
 - **Decisión:** `/proyectos/[id]` tiene la misma pizarra, el mismo menú y las mismas pantallas que los
   ejemplos (ADR-011). Un proyecto guardado se convierte a la forma de un ejemplo con
   `espacioDeProyecto` (`components/proyecto/proyecto-guardado.ts`): el desglose y el plan se recalculan
-  con el dominio (ADR-002) y lo que aún no se guarda en la base de datos (necesidades, reparto, equipo,
-  sitios reales, fechas, storyboard y presupuesto) queda vacío. Las pantallas reciben los datos del
+  con el dominio (ADR-002), las necesidades salen de la base de datos (ADR-016) y lo que aún no se guarda
+  (reparto, equipo, sitios reales, fechas, storyboard y presupuesto) queda vacío. Las pantallas reciben los datos del
   proyecto, no un slug, y piden sus consultas a `consultasDe(proyecto)`, así que no saben de dónde salen.
 - **Secciones:** resumen, guion, desglose, plan, localizaciones y hojas. Equipo, presupuesto y
   storyboard no salen en el menú hasta que tengan datos guardados.
@@ -238,6 +238,28 @@ src/
 - **Pruebas:** el dominio con páginas simuladas (100 %), el caso de uso con un doble del puerto y el
   adaptador con PDF reales que escribe `pdf-de-prueba.ts` (Courier 12, con portada y números de
   escena), así no se guardan PDF binarios en el repositorio.
+
+### ADR-016 · Necesidades guardadas: la tabla del esquema inicial, añadir a mano y cuatro vistas
+- **Decisión:** las necesidades de un proyecto guardado viven en `needs` (migración inicial), que ya
+  tiene estado, responsable, origen, aceptación, cita y RLS: no hace falta migración nueva. Tres piezas:
+  las vistas en el dominio (`domain/needs.ts`: por departamento, por localización y por jornada, con
+  cuántas hay conseguidas), el puerto `NeedRepository` con sus casos de uso (`application/necesidades.ts`:
+  añadir, marcar y quitar, validados con Zod) y el adaptador `RepositorioNecesidadesSupabase`.
+- **Añadir a mano (RF-02):** el organizador añade en cada escena lo que el desglose no ha sacado. Se
+  guarda como `explicita` sin cita: es un hecho que confirma el organizador, no una sugerencia que
+  aceptar. La escena se comprueba contra las del proyecto (el caso de uso) y además la clave foránea
+  compuesta impide colgarla de una escena ajena.
+- **Pantalla:** el desglose es el mismo para ejemplos y proyectos guardados. Con acciones (las pasa la
+  página del proyecto guardado) las marcas van a la base de datos con una acción de servidor que
+  comprueba la sesión y llama a `refresh()`, y se ven al momento con `useOptimistic`; sin acciones (los
+  ejemplos) siguen en el navegador. Las cuatro vistas (escena, departamento, localización y jornada)
+  sirven para los dos.
+- **Correspondencia:** las categorías de la tabla pasan a los departamentos del desglose clásico;
+  iluminación va con efectos ("Efectos e iluminación") y se añade el departamento "Equipo especial".
+  Las sugerencias sin aceptar no se enseñan todavía: llegan con RF-04.
+- **Responsable:** la columna existe y se lee, pero se asigna cuando haya equipo guardado (RF-11).
+- **Pruebas:** dominio al 100 %, casos de uso con un doble del puerto y `npm run check:rls` con cuatro
+  casos más (B no ve, no marca, no borra y no cuelga necesidades de A).
 
 ---
 

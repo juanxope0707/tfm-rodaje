@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { StoredNeed } from "@/application/necesidades";
 import type { StoredProject } from "@/application/proyectos";
 import { consultasDe } from "./datos-ejemplo";
 import { espacioDeProyecto } from "./proyecto-guardado";
@@ -76,6 +77,48 @@ describe("espacioDeProyecto (proyectos guardados en el espacio de trabajo)", () 
     expect(c.sitioReal("TEATRO")).toBeUndefined();
     // Sin fecha ni hora de inicio no hay horario que calcular
     expect(c.horarioDe(1)).toEqual([]);
+  });
+});
+
+describe("espacioDeProyecto con necesidades guardadas", () => {
+  const base = { origin: "explicita", accepted: true, status: "pendiente" } as const;
+  const guardadas: StoredNeed[] = [
+    { ...base, id: "n1", sceneId: "e1", category: "attrezzo", description: "Espejo de camerino", sourceQuote: "se mira en el espejo" },
+    { ...base, id: "n2", sceneId: "e2", category: "iluminacion", description: "Marquesina con luces", status: "conseguida" },
+    { ...base, id: "n3", sceneId: "e2", category: "equipo", description: "Grúa pequeña", origin: "sugerida" },
+    { ...base, id: "n4", sceneId: "e1", category: "vestuario", description: "Bata", origin: "sugerida", accepted: false },
+  ];
+  const espacio = espacioDeProyecto(guardado, guardadas);
+
+  it("las pasa a la forma de las pantallas, con su identificador para poder marcarlas", () => {
+    expect(espacio.necesidades).toEqual([
+      { id: "n1", escenaId: "e1", departamento: "attrezzo", texto: "Espejo de camerino", origen: "guion", cita: "se mira en el espejo", estado: "pendiente" },
+      { id: "n2", escenaId: "e2", departamento: "efectos", texto: "Marquesina con luces", origen: "guion", estado: "conseguido" },
+      { id: "n3", escenaId: "e2", departamento: "equipo", texto: "Grúa pequeña", origen: "ia", estado: "pendiente" },
+    ]);
+  });
+
+  it("deja fuera las sugerencias que el organizador aún no ha aceptado", () => {
+    expect(espacio.necesidades.map((n) => n.id)).not.toContain("n4");
+  });
+
+  it("el desglose las enseña con su progreso, las vistas y, con acciones, para añadir y quitar", () => {
+    const acciones = { anadir: async () => ({}), marcar: async () => true, borrar: async () => true };
+    const html = renderToString(createElement(TableroDesglose, { proyecto: espacio, acciones }));
+    expect(html).toMatch(/1(<!-- -->)? de (<!-- -->)?3(<!-- -->)? necesidades conseguidas/);
+    expect(html).toContain("Espejo de camerino");
+    expect(html).toContain("Por localización");
+    expect(html).toContain("Por jornada");
+    expect(html).toContain("Añadir necesidad");
+    expect(html).toContain("Quitar Grúa pequeña");
+    expect(html).not.toContain("Deshacer mis marcas");
+  });
+
+  it("sin acciones (un ejemplo) no deja añadir ni quitar y guarda las marcas en el navegador", () => {
+    const html = renderToString(createElement(TableroDesglose, { proyecto: espacio }));
+    expect(html).not.toContain("Añadir necesidad");
+    expect(html).not.toContain("Quitar");
+    expect(html).toContain("Deshacer mis marcas");
   });
 });
 

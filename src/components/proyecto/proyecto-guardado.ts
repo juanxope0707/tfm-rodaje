@@ -1,20 +1,63 @@
+import type { NeedCategory, StoredNeed } from "@/application/necesidades";
 import { analysisOf, type StoredProject } from "@/application/proyectos";
-import type { ProyectoEjemplo } from "@/content/ejemplos/tipos";
+import type { Departamento, Necesidad, ProyectoEjemplo } from "@/content/ejemplos/tipos";
+
+/** Cada categoría de la tabla `needs` con el departamento (y su color) de las pantallas. */
+export const DEPARTAMENTO_DE: Record<NeedCategory, Departamento> = {
+  attrezzo: "attrezzo",
+  vestuario: "vestuario",
+  maquillaje: "maquillaje",
+  vehiculos: "vehiculos",
+  animales: "animales",
+  figuracion: "figuracion",
+  efectos: "efectos",
+  sonido: "sonido",
+  iluminacion: "efectos",
+  equipo: "equipo",
+};
+
+/** Nombre de cada categoría en el formulario para añadir una necesidad. */
+export const NOMBRE_CATEGORIA: Record<NeedCategory, string> = {
+  attrezzo: "Attrezzo",
+  vestuario: "Vestuario",
+  maquillaje: "Maquillaje y peluquería",
+  vehiculos: "Vehículos",
+  animales: "Animales",
+  figuracion: "Figuración",
+  efectos: "Efectos especiales",
+  sonido: "Sonido",
+  iluminacion: "Iluminación",
+  equipo: "Equipo especial",
+};
+
+/** Una necesidad guardada con la forma de las pantallas. Las sugeridas salen como propuesta de la IA. */
+function necesidadDe(n: StoredNeed): Necesidad {
+  return {
+    id: n.id,
+    escenaId: n.sceneId,
+    departamento: DEPARTAMENTO_DE[n.category],
+    texto: n.description,
+    origen: n.origin === "sugerida" ? "ia" : "guion",
+    ...(n.sourceQuote ? { cita: n.sourceQuote } : {}),
+    estado: n.status === "conseguida" ? "conseguido" : "pendiente",
+  };
+}
 
 /**
  * Un proyecto guardado con la misma forma que los ejemplos, para que use las mismas pantallas
- * (ADR-011, ADR-014). El desglose y el plan se recalculan con el dominio; lo que todavía no se
- * guarda en la base de datos (necesidades, reparto, equipo, sitios reales, fechas, storyboard y
- * presupuesto) queda vacío, y cada pantalla explica por qué en lugar de inventarlo.
+ * (ADR-011, ADR-014). El desglose y el plan se recalculan con el dominio y las necesidades salen de la
+ * base de datos (ADR-016). Lo que todavía no se guarda (reparto, equipo, sitios reales, fechas,
+ * storyboard y presupuesto) queda vacío, y cada pantalla explica por qué en lugar de inventarlo.
  */
-export function espacioDeProyecto(proyecto: StoredProject): ProyectoEjemplo {
+export function espacioDeProyecto(proyecto: StoredProject, necesidades: readonly StoredNeed[] = []): ProyectoEjemplo {
   return {
     slug: proyecto.id,
     formato: "",
     resumen: "",
     guion: "",
     analisis: analysisOf(proyecto),
-    necesidades: [],
+    // Las sugerencias sin aceptar no cuentan todavía (RF-04)
+    necesidades: necesidades.filter((n) => n.accepted).map(necesidadDe),
     reparto: [],
     apariciones: {},
     equipo: [],

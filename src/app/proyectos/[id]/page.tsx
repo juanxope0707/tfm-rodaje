@@ -17,7 +17,7 @@ export default function Resumen({ params }: PageProps<"/proyectos/[id]">) {
 
 async function Contenido({ params }: { params: PageProps<"/proyectos/[id]">["params"] }) {
   const { guardado, consultas } = await proyectoDe(params);
-  const { analisis } = consultas.proyecto;
+  const { analisis, necesidades } = consultas.proyecto;
   const BASE = rutaProyecto(guardado.id);
   const cifras = [
     { valor: paginas(analisis.totalEighths).replace(" pág.", ""), etiqueta: "páginas" },
@@ -37,7 +37,9 @@ async function Contenido({ params }: { params: PageProps<"/proyectos/[id]">["par
     {
       Icono: ClipboardList,
       titulo: "Necesidades",
-      texto: "El attrezzo, el vestuario, los vehículos y lo demás saldrán cuando la IA lea el guion.",
+      texto: necesidades.length
+        ? `${necesidades.filter((n) => n.estado === "conseguido").length} de ${necesidades.length} conseguidas. La IA propondrá lo que el guion menciona cuando lo lea.`
+        : "Añade en el desglose lo que haga falta en cada escena. La IA propondrá lo que el guion menciona cuando lo lea.",
       href: `${BASE}/desglose`,
     },
     {

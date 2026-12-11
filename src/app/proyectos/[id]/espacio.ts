@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import type { StoredProject } from "@/application/proyectos";
 import { consultasDe, type Consultas } from "@/components/proyecto/datos-ejemplo";
 import { espacioDeProyecto } from "@/components/proyecto/proyecto-guardado";
+import { RepositorioNecesidadesSupabase } from "@/infrastructure/supabase/repositorio-necesidades";
 import { RepositorioProyectosSupabase } from "@/infrastructure/supabase/repositorio-proyectos";
-import type { StoredProject } from "@/application/proyectos";
 
 /** Secciones que ya tienen datos guardados en un proyecto real (el resto llega con sus bloques). */
 export const SECCIONES_GUARDADO = ["", "/guion", "/desglose", "/plan", "/localizaciones", "/hojas"] as const;
@@ -11,16 +12,22 @@ export const SECCIONES_GUARDADO = ["", "/guion", "/desglose", "/plan", "/localiz
 export const rutaProyecto = (id: string) => `/proyectos/${id}`;
 
 /**
- * Lee el proyecto una vez por petición aunque lo pidan el layout y la página (`cache` de React).
- * La RLS decide: si no es del usuario o no existe, 404.
+ * Lee el proyecto y sus necesidades una vez por petición aunque los pidan el layout y la página
+ * (`cache` de React), las dos lecturas a la vez. La RLS decide: si no es del usuario o no existe, 404.
  */
-const leer = cache(async (id: string) => new RepositorioProyectosSupabase().get(id));
+const leer = cache(async (id: string) => {
+  const [guardado, necesidades] = await Promise.all([
+    new RepositorioProyectosSupabase().get(id),
+    new RepositorioNecesidadesSupabase().list(id),
+  ]);
+  return guardado ? { guardado, necesidades } : null;
+});
 
 export async function proyectoDe(
   params: Promise<{ id: string }>,
 ): Promise<{ guardado: StoredProject; consultas: Consultas }> {
   const { id } = await params;
-  const guardado = await leer(id);
-  if (!guardado) notFound();
-  return { guardado, consultas: consultasDe(espacioDeProyecto(guardado)) };
+  const leido = await leer(id);
+  if (!leido) notFound();
+  return { guardado: leido.guardado, consultas: consultasDe(espacioDeProyecto(leido.guardado, leido.necesidades)) };
 }

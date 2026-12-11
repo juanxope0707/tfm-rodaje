@@ -18,6 +18,7 @@ export type Departamento =
   | "decorado"
   | "vehiculos"
   | "efectos"
+  | "equipo"
   | "sonido";
 
 /** Colores del desglose clásico: cada departamento se subraya con el suyo en el guion. */
@@ -32,12 +33,15 @@ export const DEPARTAMENTOS: Record<Departamento, { nombre: string; color: string
   decorado: { nombre: "Decorado", color: "#12a594" },
   vehiculos: { nombre: "Vehículos y barcos", color: "#f76b15" },
   efectos: { nombre: "Efectos e iluminación", color: "#0090ff" },
+  equipo: { nombre: "Equipo especial", color: "#5b6b82" },
   sonido: { nombre: "Sonido y música", color: "#a18072" },
 };
 
 export type EstadoNecesidad = "pendiente" | "en-curso" | "conseguido";
 
 export interface Necesidad {
+  /** Solo en los proyectos guardados: identificador en la base de datos, para marcarla o borrarla. */
+  id?: string;
   escenaId: string;
   departamento: Departamento;
   texto: string;

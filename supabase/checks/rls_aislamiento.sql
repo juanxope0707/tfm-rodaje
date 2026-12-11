@@ -12,6 +12,8 @@ declare
   pb uuid;
   sa uuid;
   sb uuid;
+  ea uuid;
+  na uuid;
   n integer;
   q1 boolean;
   q2 boolean;
@@ -30,7 +32,9 @@ begin
   insert into public.projects (title) values ('Proyecto de A') returning id into pa;
   insert into public.sets (project_id, name) values (pa, 'COCINA') returning id into sa;
   insert into public.scenes (project_id, script_order, heading, int_ext, time_of_day, set_id, eighths)
-  values (pa, 1, 'INT. COCINA - DÍA', 'INT', 'DIA', sa, 3);
+  values (pa, 1, 'INT. COCINA - DÍA', 'INT', 'DIA', sa, 3) returning id into ea;
+  insert into public.needs (project_id, scene_id, category, description, origin)
+  values (pa, ea, 'attrezzo', 'Taza de café', 'explicita') returning id into na;
 
   select count(*) into n from public.projects;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A ve su proyecto' || E'\n';
@@ -88,6 +92,26 @@ begin
   exception when foreign_key_violation then failed := true;
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede enlazar la localización de A en su proyecto' || E'\n';
+
+  -- Necesidades (RF-06)
+  select count(*) into n from public.needs where project_id = pa;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no ve las necesidades de A' || E'\n';
+
+  update public.needs set status = 'conseguida' where id = na;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede marcar las necesidades de A' || E'\n';
+
+  delete from public.needs where id = na;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede borrar las necesidades de A' || E'\n';
+
+  failed := false;
+  begin
+    insert into public.needs (project_id, scene_id, category, description, origin)
+    values (pb, ea, 'attrezzo', 'Intrusa', 'explicita');
+  exception when foreign_key_violation then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede colgar una necesidad de una escena de A' || E'\n';
 
   -- Crear un proyecto con su desglose de una vez (create_project_with_breakdown)
   select public.create_project_with_breakdown(
@@ -160,6 +184,13 @@ begin
 
   select count(*) into n from public.scenes where project_id = pa;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A conserva solo su escena' || E'\n';
+
+  select count(*) into n from public.needs where id = na and status = 'pendiente';
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'La necesidad de A sigue intacta' || E'\n';
+
+  update public.needs set status = 'conseguida' where id = na;
+  get diagnostics n = row_count;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A sí puede marcar su necesidad' || E'\n';
 
   select count(*) into n from public.projects;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A no ve los proyectos de B' || E'\n';
