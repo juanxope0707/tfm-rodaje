@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 export function supabaseConfigurado(): boolean {
@@ -11,6 +12,9 @@ export function supabaseConfigurado(): boolean {
  * nunca se usa la clave secreta para leer datos de un usuario.
  */
 export async function supabaseServidor() {
+  // El cliente mira la caducidad del token con Date.now(). Con Cache Components hay que avisar a Next
+  // de que lo que sigue va con cada petición; si no, lo toma por un valor de la parte estática.
+  await io();
   const almacen = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
