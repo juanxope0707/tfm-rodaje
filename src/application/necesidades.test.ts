@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addManualNeed,
+  decideSuggestion,
   removeNeed,
   setNeedStatus,
   type NeedRepository,
@@ -24,7 +25,7 @@ class RepositorioEnMemoria implements NeedRepository {
 
   async add(projectId: string, n: NewNeed) {
     const id = `00000000-0000-4000-8000-${String(this.siguiente++).padStart(12, "0")}`;
-    this.filas.push({ ...n, id, projectId, accepted: true, status: "pendiente" });
+    this.filas.push({ ...n, id, projectId, accepted: n.accepted ?? true, status: "pendiente" });
     return id;
   }
 
@@ -116,5 +117,53 @@ describe("removeNeed", () => {
 
   it("no hace nada con un identificador no válido", async () => {
     expect(await removeNeed(repo, PROYECTO, "x")).toBe(false);
+  });
+});
+
+describe("decideSuggestion (RF-04: aceptar o descartar una sugerencia de las reglas)", () => {
+  const guion = [
+    {
+      id: ESCENA,
+      intExt: "EXT" as const,
+      timeOfDay: "NOCHE" as const,
+      elements: [{ kind: "action" as const, text: "Un perro cruza la calle." }],
+    },
+    { id: OTRA_ESCENA, intExt: "INT" as const, timeOfDay: "DIA" as const, elements: [] },
+  ];
+
+  it("al aceptar, la guarda como sugerida y aceptada, con la frase de la que sale", async () => {
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: ESCENA, rule: "animales" }, true)).toBe(true);
+    expect(await repo.list(PROYECTO)).toEqual([
+      expect.objectContaining({
+        sceneId: ESCENA,
+        category: "animales",
+        description: "Adiestrador o cuidador del animal",
+        origin: "sugerida",
+        accepted: true,
+        sourceQuote: "Un perro cruza la calle.",
+      }),
+    ]);
+  });
+
+  it("al descartar, guarda la decisión sin aceptarla, para que no vuelva a salir", async () => {
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: ESCENA, rule: "exterior-noche" }, false)).toBe(true);
+    const [fila] = await repo.list(PROYECTO);
+    expect(fila).toMatchObject({ category: "iluminacion", origin: "sugerida", accepted: false });
+    expect(fila.sourceQuote).toBeUndefined();
+  });
+
+  it("no la guarda dos veces si ya se decidió", async () => {
+    await decideSuggestion(repo, PROYECTO, guion, { sceneId: ESCENA, rule: "animales" }, true);
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: ESCENA, rule: "animales" }, false)).toBe(true);
+    expect(repo.filas).toHaveLength(1);
+    expect(repo.filas[0].accepted).toBe(true);
+  });
+
+  it("rechaza una sugerencia que las reglas no dan para esa escena, o un proyecto no válido", async () => {
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: OTRA_ESCENA, rule: "animales" }, true)).toBe(false);
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: AJENA, rule: "animales" }, true)).toBe(false);
+    expect(await decideSuggestion(repo, PROYECTO, guion, { sceneId: ESCENA, rule: "inventada" }, true)).toBe(false);
+    expect(await decideSuggestion(repo, "x", guion, { sceneId: ESCENA, rule: "animales" }, true)).toBe(false);
+    expect(repo.filas).toHaveLength(0);
   });
 });

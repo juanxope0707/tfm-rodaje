@@ -256,10 +256,36 @@ src/
   sirven para los dos.
 - **Correspondencia:** las categorías de la tabla pasan a los departamentos del desglose clásico;
   iluminación va con efectos ("Efectos e iluminación") y se añade el departamento "Equipo especial".
-  Las sugerencias sin aceptar no se enseñan todavía: llegan con RF-04.
+  Las sugeridas aceptadas se enseñan como una necesidad más y las descartadas no (ADR-017).
 - **Responsable:** la columna existe y se lee, pero se asigna cuando haya equipo guardado (RF-11).
 - **Pruebas:** dominio al 100 %, casos de uso con un doble del puerto y `npm run check:rls` con cuatro
   casos más (B no ve, no marca, no borra y no cuelga necesidades de A).
+
+### ADR-017 · Necesidades sugeridas por reglas: se recalculan y solo se guarda la decisión
+- **Decisión:** las sugerencias de RF-04 salen de `suggestNeeds` (`domain/suggested-needs.ts`), una
+  función pura que lee cada escena guardada. Seis reglas, como mucho una sugerencia por regla y escena:
+  exterior de noche (focos y grupo electrógeno, por el encabezado), coche en marcha (soporte de cámara o
+  rodaje remolcado), menores (tutor en el set y autorización), animales (adiestrador o cuidador), agua en
+  exteriores (carcasa estanca y socorrista) y lluvia (lluvia artificial). Cada una lleva el motivo y,
+  si sale del texto, la frase de la que sale.
+- **Solo la acción:** las reglas leen la acción, que es lo que se ve y se rueda. Lo que se dice en un
+  diálogo ("con esta mar no sale nadie") o en una voz en off no pide nada al rodaje. Las palabras se
+  buscan enteras (marcha no es mar) y sin distinguir mayúsculas.
+- **Pendientes sin guardar:** las sugerencias no se escriben en la base de datos al abrir el proyecto
+  (leer no escribe). Se recalculan en cada visita y se quitan las que ya tienen en su escena una
+  necesidad con el mismo texto (`pendingSuggestions`).
+- **Aceptar y descartar:** las dos guardan una fila `sugerida` en `needs`, sin migración nueva.
+  Aceptada (`accepted = true`) cuenta como cualquier otra necesidad y se marca "Sugerida" en el
+  desglose; descartada (`accepted = false`) queda apuntada para que no vuelva a salir y no se enseña.
+  El caso de uso `decideSuggestion` vuelve a calcular la sugerencia con el guion guardado: el navegador
+  solo manda escena y regla, nunca el texto, y no se guarda dos veces.
+- **Dónde salen:** en la vista por escena del desglose de un proyecto guardado, debajo de sus
+  necesidades. Los ejemplos ya traen escritas a mano las suyas (ADR-012) y no las repiten.
+- **Límites conocidos:** son palabras, no comprensión del texto: un menor que no se nombra con edad o
+  con "niño" en la escena no se detecta, y "una piedra con forma de pájaro" sugiere un animal. Por eso
+  son sugerencias y se descartan con un clic. La IA (RF-03) podrá añadir otras, también como sugerencia.
+- **Pruebas:** reglas al 100 % con frases de cada caso y de los que no deben saltar, y el caso de uso
+  con un doble del puerto (aceptar, descartar, no repetir y rechazar una regla o escena que no toca).
 
 ---
 

@@ -1,14 +1,15 @@
 "use client";
 
-import { Check, ClipboardList, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
+import { Check, ClipboardList, Lightbulb, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import { startTransition, useActionState, useMemo, useOptimistic, useState } from "react";
 import { NEED_CATEGORIES } from "@/application/necesidades";
 import { ChipLuz, paginas } from "@/components/chips";
 import { DEPARTAMENTOS, type Departamento, type Necesidad, type ProyectoEjemplo } from "@/content/ejemplos/tipos";
 import { needsByCategory, needsByDay, needsByLocation, needsProgress, type NeedGroup } from "@/domain/needs";
+import type { SuggestedNeed } from "@/domain/suggested-needs";
 import { colorTira, consultasDe } from "./datos-ejemplo";
 import { useConseguidas } from "./guardado-local";
-import { NOMBRE_CATEGORIA } from "./proyecto-guardado";
+import { DEPARTAMENTO_DE, NOMBRE_CATEGORIA } from "./proyecto-guardado";
 
 const ORDEN = Object.keys(DEPARTAMENTOS) as Departamento[];
 
@@ -25,6 +26,8 @@ export interface AccionesDesglose {
   anadir: (anterior: { error?: string; ok?: number }, formData: FormData) => Promise<{ error?: string; ok?: number }>;
   marcar: (needId: string, conseguida: boolean) => Promise<boolean>;
   borrar: (needId: string) => Promise<boolean>;
+  /** RF-04: aceptar (true) o descartar (false) una sugerencia de las reglas. */
+  decidir?: (sceneId: string, rule: string, aceptar: boolean) => Promise<boolean>;
 }
 
 interface Marcas {
@@ -40,7 +43,16 @@ interface Marcas {
  * vistas por departamento, por localización y por jornada. En los ejemplos las marcas se guardan en el
  * navegador; en un proyecto guardado (con `acciones`) van a la base de datos y se pueden añadir y borrar.
  */
-export function TableroDesglose({ proyecto: espacio, acciones }: { proyecto: ProyectoEjemplo; acciones?: AccionesDesglose }) {
+export function TableroDesglose({
+  proyecto: espacio,
+  acciones,
+  sugerencias = [],
+}: {
+  proyecto: ProyectoEjemplo;
+  acciones?: AccionesDesglose;
+  /** Sugerencias de las reglas aún sin decidir (RF-04). Solo en proyectos guardados. */
+  sugerencias?: readonly SuggestedNeed[];
+}) {
   const editable = Boolean(acciones);
   const { proyecto, escenas, jornadaDe, numeroReparto, repartoDe } = useMemo(() => consultasDe(espacio), [espacio]);
   const [filtro, setFiltro] = useState<Departamento | null>(null);
@@ -51,6 +63,18 @@ export function TableroDesglose({ proyecto: espacio, acciones }: { proyecto: Pro
   const marcas: Marcas = editable ? guardadas : { conseguida: local[0], alternar: local[1] };
   const { conseguida } = marcas;
   const NECESIDADES = proyecto.necesidades.filter((n) => !marcas.oculta?.(n));
+  const [decididas, decidir] = useOptimistic(new Set<string>(), (s: Set<string>, clave: string) => new Set([...s, clave]));
+  const decidirSugerencia = acciones?.decidir
+    ? (sg: SuggestedNeed, aceptar: boolean) => {
+        startTransition(async () => {
+          decidir(`${sg.sceneId}|${sg.rule}`);
+          await acciones.decidir?.(sg.sceneId, sg.rule, aceptar);
+        });
+      }
+    : undefined;
+  const pendientes = sugerencias.filter(
+    (sg) => !decididas.has(`${sg.sceneId}|${sg.rule}`) && (!filtro || DEPARTAMENTO_DE[sg.category] === filtro),
+  );
 
   const visibles = NECESIDADES.filter(
     (n) => (!filtro || n.departamento === filtro) && (!soloPendientes || !conseguida(n)),
@@ -158,8 +182,9 @@ export function TableroDesglose({ proyecto: espacio, acciones }: { proyecto: Pro
         <ol className="flex flex-col gap-3">
           {escenas.map((e) => {
             const suyas = visibles.filter((n) => n.escenaId === e.id);
+            const sugeridas = decidirSugerencia ? pendientes.filter((sg) => sg.sceneId === e.id) : [];
             const mostrarReparto = !filtro || filtro === "reparto";
-            if (!suyas.length && filtro) return null;
+            if (!suyas.length && !sugeridas.length && filtro) return null;
             const grupos = ORDEN.map((d) => ({ d, items: suyas.filter((n) => n.departamento === d) })).filter(
               (g) => g.items.length,
             );
@@ -199,6 +224,9 @@ export function TableroDesglose({ proyecto: espacio, acciones }: { proyecto: Pro
                     </Bloque>
                   ))}
                 </div>
+                {decidirSugerencia && sugeridas.length > 0 && (
+                  <Sugerencias sugerencias={sugeridas} decidir={decidirSugerencia} />
+                )}
                 {acciones && <FormularioNecesidad anadir={acciones.anadir} escenaId={e.id} />}
                 <div className="flex items-center gap-2 border-t border-border px-4 py-2 text-[12.5px] text-muted-foreground">
                   <ChipLuz luz={e.timeOfDay} />
@@ -282,6 +310,14 @@ function ItemNecesidad({ necesidad: n, marcas, escena }: { necesidad: Necesidad;
           className="inline-flex shrink-0 items-center gap-1 rounded-none bg-[var(--vidrio-fondo)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--marca)]"
         >
           <Sparkles aria-hidden className="size-3" /> IA
+        </span>
+      )}
+      {n.origen === "regla" && (
+        <span
+          title="Sugerida por una regla y aceptada: el guion no lo dice, pero la escena lo pide"
+          className="inline-flex shrink-0 items-center gap-1 rounded-none bg-[var(--vidrio-fondo)] px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground"
+        >
+          <Lightbulb aria-hidden className="size-3" /> Sugerida
         </span>
       )}
       {marcas.borrar && (
@@ -368,6 +404,67 @@ function VistaAgrupada({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Lo que el guion no dice pero la escena pide (RF-04), con el motivo y, si sale del texto, la frase. No
+ * cuenta como necesidad hasta que se añade; descartada no vuelve a salir.
+ */
+function Sugerencias({
+  sugerencias,
+  decidir,
+}: {
+  sugerencias: readonly SuggestedNeed[];
+  decidir: (sg: SuggestedNeed, aceptar: boolean) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2 border-t border-dashed border-border px-4 py-3">
+      <p className="etiqueta flex items-center gap-1.5">
+        <Lightbulb aria-hidden className="size-3.5" /> Sugerencias para esta escena
+      </p>
+      <ul className="flex flex-col gap-2">
+        {sugerencias.map((sg) => {
+          const { color } = DEPARTAMENTOS[DEPARTAMENTO_DE[sg.category]];
+          return (
+            <li key={sg.rule} className="flex flex-wrap items-start gap-x-3 gap-y-1.5 text-[13.5px]">
+              <span aria-hidden className="mt-1 h-3.5 w-1 shrink-0" style={{ background: color }} />
+              <div className="flex min-w-48 flex-1 flex-col gap-0.5">
+                <p>
+                  <span className="font-semibold" style={{ color }}>
+                    {NOMBRE_CATEGORIA[sg.category]}
+                  </span>
+                  {": "}
+                  {sg.description}
+                </p>
+                <p className="text-[12.5px] text-muted-foreground">
+                  {sg.reason}
+                  {sg.quote && <span className="italic"> &quot;{sg.quote}&quot;</span>}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => decidir(sg, true)}
+                  aria-label={`Añadir ${sg.description}`}
+                  className="boton-marca inline-flex h-8 items-center gap-1 px-2.5 text-[12.5px] font-semibold"
+                >
+                  <Check aria-hidden className="size-3.5" /> Añadir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => decidir(sg, false)}
+                  aria-label={`Descartar ${sg.description}`}
+                  className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-[12.5px] font-semibold text-muted-foreground hover:text-foreground"
+                >
+                  <X aria-hidden className="size-3.5" /> Descartar
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { addManualNeed, removeNeed, setNeedStatus } from "@/application/necesidades";
+import { addManualNeed, decideSuggestion, removeNeed, setNeedStatus } from "@/application/necesidades";
 import { RepositorioNecesidadesSupabase } from "@/infrastructure/supabase/repositorio-necesidades";
 import { RepositorioProyectosSupabase } from "@/infrastructure/supabase/repositorio-proyectos";
 import { usuarioActual } from "@/infrastructure/supabase/servidor";
@@ -51,6 +51,22 @@ export async function marcarNecesidad(projectId: string, needId: string, consegu
 export async function borrarNecesidad(projectId: string, needId: string): Promise<boolean> {
   if (!(await usuarioActual())) return false;
   const hecho = await removeNeed(new RepositorioNecesidadesSupabase(), projectId, needId).catch(() => false);
+  refresh();
+  return hecho;
+}
+
+/** RF-04: aceptar o descartar una sugerencia. El caso de uso la recalcula con el guion guardado. */
+export async function decidirSugerencia(projectId: string, sceneId: string, rule: string, aceptar: boolean): Promise<boolean> {
+  if (!(await usuarioActual())) return false;
+  const proyecto = await new RepositorioProyectosSupabase().get(projectId);
+  if (!proyecto) return false;
+  const hecho = await decideSuggestion(
+    new RepositorioNecesidadesSupabase(),
+    proyecto.id,
+    proyecto.scenes,
+    { sceneId, rule },
+    aceptar,
+  ).catch(() => false);
   refresh();
   return hecho;
 }

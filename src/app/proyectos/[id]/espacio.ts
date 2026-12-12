@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import type { StoredNeed } from "@/application/necesidades";
 import type { StoredProject } from "@/application/proyectos";
 import { consultasDe, type Consultas } from "@/components/proyecto/datos-ejemplo";
 import { espacioDeProyecto } from "@/components/proyecto/proyecto-guardado";
@@ -25,9 +26,13 @@ const leer = cache(async (id: string) => {
 
 export async function proyectoDe(
   params: Promise<{ id: string }>,
-): Promise<{ guardado: StoredProject; consultas: Consultas }> {
+): Promise<{ guardado: StoredProject; necesidades: StoredNeed[]; consultas: Consultas }> {
   const { id } = await params;
   const leido = await leer(id);
   if (!leido) notFound();
-  return { guardado: leido.guardado, consultas: consultasDe(espacioDeProyecto(leido.guardado, leido.necesidades)) };
+  return {
+    guardado: leido.guardado,
+    necesidades: leido.necesidades,
+    consultas: consultasDe(espacioDeProyecto(leido.guardado, leido.necesidades)),
+  };
 }

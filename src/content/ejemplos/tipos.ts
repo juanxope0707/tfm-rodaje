@@ -45,8 +45,11 @@ export interface Necesidad {
   escenaId: string;
   departamento: Departamento;
   texto: string;
-  /** "guion": lo dice el texto. "ia": lo propone la IA porque la escena lo pide sin decirlo. */
-  origen: "guion" | "ia";
+  /**
+   * "guion": lo dice el texto. "ia": lo propone la IA porque la escena lo pide sin decirlo. "regla": lo
+   * sugiere una regla del dominio (RF-04) y el organizador lo ha aceptado.
+   */
+  origen: "guion" | "ia" | "regla";
   /** Frase exacta del guion de la que sale, para marcarla en el texto. */
   cita?: string;
   estado: EstadoNecesidad;

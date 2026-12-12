@@ -30,14 +30,14 @@ export const NOMBRE_CATEGORIA: Record<NeedCategory, string> = {
   equipo: "Equipo especial",
 };
 
-/** Una necesidad guardada con la forma de las pantallas. Las sugeridas salen como propuesta de la IA. */
+/** Una necesidad guardada con la forma de las pantallas. Las sugeridas aceptadas salen de las reglas (RF-04). */
 function necesidadDe(n: StoredNeed): Necesidad {
   return {
     id: n.id,
     escenaId: n.sceneId,
     departamento: DEPARTAMENTO_DE[n.category],
     texto: n.description,
-    origen: n.origin === "sugerida" ? "ia" : "guion",
+    origen: n.origin === "sugerida" ? "regla" : "guion",
     ...(n.sourceQuote ? { cita: n.sourceQuote } : {}),
     estado: n.status === "conseguida" ? "conseguido" : "pendiente",
   };
@@ -56,7 +56,7 @@ export function espacioDeProyecto(proyecto: StoredProject, necesidades: readonly
     resumen: "",
     guion: "",
     analisis: analysisOf(proyecto),
-    // Las sugerencias sin aceptar no cuentan todavía (RF-04)
+    // Las sugerencias descartadas no cuentan (RF-04, ADR-017)
     necesidades: necesidades.filter((n) => n.accepted).map(necesidadDe),
     reparto: [],
     apariciones: {},

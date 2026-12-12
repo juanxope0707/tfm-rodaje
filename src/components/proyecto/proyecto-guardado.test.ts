@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { StoredNeed } from "@/application/necesidades";
 import type { StoredProject } from "@/application/proyectos";
+import { suggestNeeds } from "@/domain/suggested-needs";
 import { consultasDe } from "./datos-ejemplo";
 import { espacioDeProyecto } from "./proyecto-guardado";
 import { TableroDesglose } from "./tablero-desglose";
@@ -94,11 +95,11 @@ describe("espacioDeProyecto con necesidades guardadas", () => {
     expect(espacio.necesidades).toEqual([
       { id: "n1", escenaId: "e1", departamento: "attrezzo", texto: "Espejo de camerino", origen: "guion", cita: "se mira en el espejo", estado: "pendiente" },
       { id: "n2", escenaId: "e2", departamento: "efectos", texto: "Marquesina con luces", origen: "guion", estado: "conseguido" },
-      { id: "n3", escenaId: "e2", departamento: "equipo", texto: "Grúa pequeña", origen: "ia", estado: "pendiente" },
+      { id: "n3", escenaId: "e2", departamento: "equipo", texto: "Grúa pequeña", origen: "regla", estado: "pendiente" },
     ]);
   });
 
-  it("deja fuera las sugerencias que el organizador aún no ha aceptado", () => {
+  it("deja fuera las sugerencias que el organizador ha descartado", () => {
     expect(espacio.necesidades.map((n) => n.id)).not.toContain("n4");
   });
 
@@ -112,6 +113,19 @@ describe("espacioDeProyecto con necesidades guardadas", () => {
     expect(html).toContain("Añadir necesidad");
     expect(html).toContain("Quitar Grúa pequeña");
     expect(html).not.toContain("Deshacer mis marcas");
+    expect(html).toContain("Sugerida");
+  });
+
+  it("enseña en su escena las sugerencias pendientes, con su motivo y para aceptarlas o descartarlas", () => {
+    const acciones = { anadir: async () => ({}), marcar: async () => true, borrar: async () => true, decidir: async () => true };
+    const sugerencias = suggestNeeds(guardado.scenes);
+    expect(sugerencias.map((s) => `${s.sceneId}:${s.rule}`)).toEqual(["e2:exterior-noche"]);
+    const html = renderToString(createElement(TableroDesglose, { proyecto: espacio, acciones, sugerencias }));
+    expect(html).toContain("Sugerencias para esta escena");
+    expect(html).toContain("Focos y grupo electrógeno");
+    expect(html).toContain("Exterior de noche: hay que iluminar y llevar corriente.");
+    expect(html).toContain("Añadir Focos y grupo electrógeno");
+    expect(html).toContain("Descartar Focos y grupo electrógeno");
   });
 
   it("sin acciones (un ejemplo) no deja añadir ni quitar y guarda las marcas en el navegador", () => {

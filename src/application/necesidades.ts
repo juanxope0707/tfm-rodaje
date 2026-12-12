@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pendingSuggestions, suggestNeeds, type SuggestionScene } from "@/domain/suggested-needs";
 
 /**
  * Necesidades guardadas de un proyecto (RF-02, RF-06). Los casos de uso solo hablan con el puerto
@@ -44,6 +45,8 @@ export interface NewNeed {
   category: NeedCategory;
   description: string;
   origin: StoredNeed["origin"];
+  /** Solo las sugeridas: false es una sugerencia descartada (ADR-017). Por defecto, true. */
+  accepted?: boolean;
   sourceQuote?: string;
 }
 
@@ -112,4 +115,32 @@ export async function setNeedStatus(
 export async function removeNeed(repo: NeedRepository, projectId: string, needId: string): Promise<boolean> {
   if (!Id.safeParse(projectId).success || !Id.safeParse(needId).success) return false;
   return repo.remove(projectId, needId);
+}
+
+/**
+ * RF-04: el organizador acepta o descarta una sugerencia de las reglas. La sugerencia se vuelve a
+ * calcular con el guion guardado, así que solo se puede guardar lo que las reglas dan para esa escena
+ * (el navegador no elige el texto). Se guarda como `sugerida`: aceptada cuenta como una necesidad más,
+ * descartada queda apuntada para que no vuelva a salir (ADR-017). Si ya se decidió, no se repite.
+ */
+export async function decideSuggestion(
+  repo: NeedRepository,
+  projectId: string,
+  scenes: readonly SuggestionScene[],
+  choice: { sceneId: string; rule: string },
+  accept: boolean,
+): Promise<boolean> {
+  if (!Id.safeParse(projectId).success) return false;
+  const suggestion = suggestNeeds(scenes.filter((s) => s.id === choice.sceneId)).find((s) => s.rule === choice.rule);
+  if (!suggestion) return false;
+  if (!pendingSuggestions([suggestion], await repo.list(projectId)).length) return true;
+  await repo.add(projectId, {
+    sceneId: suggestion.sceneId,
+    category: suggestion.category,
+    description: suggestion.description,
+    origin: "sugerida",
+    accepted: accept,
+    ...(suggestion.quote ? { sourceQuote: suggestion.quote } : {}),
+  });
+  return true;
 }

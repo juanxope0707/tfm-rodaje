@@ -65,6 +65,7 @@ export class RepositorioNecesidadesSupabase implements NeedRepository {
         category: n.category,
         description: n.description,
         origin: n.origin,
+        accepted: n.accepted ?? true,
         source_quote: n.sourceQuote ?? null,
       })
       .select("id")
