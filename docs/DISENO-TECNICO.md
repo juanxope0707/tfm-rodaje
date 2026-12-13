@@ -287,6 +287,40 @@ src/
 - **Pruebas:** reglas al 100 % con frases de cada caso y de los que no deben saltar, y el caso de uso
   con un doble del puerto (aceptar, descartar, no repetir y rechazar una regla o escena que no toca).
 
+### ADR-018 · Necesidades explícitas con IA: solo se guarda lo que cita una frase real
+- **Decisión:** el organizador pulsa "Leer el guion" en el desglose de un proyecto guardado. El caso de
+  uso `extractExplicitNeeds` (`application/extraer-necesidades.ts`) manda las escenas al puerto
+  `NeedExtractor`, valida la respuesta con Zod y pasa las candidatas a `acceptExtracted`
+  (`domain/explicit-needs.ts`, 100 %), que se queda solo con las que citan una frase que existe de verdad
+  en su escena (sin distinguir mayúsculas, espacios ni comillas tipográficas) y quita las repetidas. Las
+  que pasan se guardan en `needs` como `explicita` con su `source_quote`, sin migración nueva.
+- **Por qué `explicita` y no sugerencia:** la cita comprobada demuestra que el guion lo dice (RF-03), que
+  es justo la diferencia con las sugeridas (ADR-017). Se ven como cualquier otra necesidad, con la frase
+  al pasar por encima, y se quitan con un clic si no sirven.
+- **Adaptador:** `ExtractorClaude` con el SDK oficial (`@anthropic-ai/sdk`) y salida estructurada
+  (`output_config.format` con el mismo esquema Zod de la aplicación). Modelo `claude-opus-5-5`, cambiable
+  con `ANTHROPIC_MODEL`. Si Claude se niega, se corta o no da la forma pedida, se lanza y no se guarda nada.
+- **Inyección de prompt (RNF-07, OWASP LLM01):** las instrucciones van solo en `system`; el guion va en el
+  mensaje del usuario como JSON entre `<guion>` y `</guion>`, con `<` y `>` escapados para que ningún texto
+  pueda cerrar la etiqueta; la IA no tiene herramientas; cada necesidad se valida una a una (categoría de
+  la lista, longitudes, escena existente) y la cita se comprueba en el dominio. Lo peor que puede pasar es
+  que se guarde una frase que sí está en el guion, a la vista y con su cita.
+- **Referencias cortas:** a la IA se le manda el número de orden de cada escena, no su identificador; el
+  caso de uso lo traduce. Así no puede apuntar a escenas de otro proyecto ni inventar identificadores.
+- **Límite diario (RNF-03, OWASP LLM10):** cada lectura gasta una unidad de `consume_quota('guion', n)`
+  (migración inicial) antes de llamar a la IA; `n` es `AI_DAILY_SCRIPT_LIMIT` (5 por defecto). Un guion
+  largo se manda en tandas de 25 escenas y cuenta como una sola lectura; si una tanda falla, no se guarda
+  nada a medias.
+- **Sin clave:** si falta `ANTHROPIC_API_KEY`, el botón explica que la lectura con IA no está activada y
+  el resto del desglose funciona igual (ADR-009).
+- **Límites conocidos:** una lectura es una llamada síncrona (ADR-007 queda para cuando los guiones lo
+  pidan: con cortos cabe en el tiempo de una función). Si el organizador quita una necesidad de la IA y
+  vuelve a leer el guion, puede volver a salir.
+- **Pruebas:** el dominio al 100 % (citas que están, que no, en otra escena, vacías y repetidas), el caso
+  de uso con dobles del puerto y del cupo (guiones que intentan dar órdenes, respuestas con categorías
+  inventadas o campos de más, respuestas sin forma, tandas, límite diario y fallo a medias) y el adaptador
+  con un cliente falso (petición sin herramientas, guion que intenta cerrar la etiqueta, negativas).
+
 ---
 
 ## 3. Modelo de datos

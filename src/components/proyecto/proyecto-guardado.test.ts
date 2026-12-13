@@ -128,9 +128,20 @@ describe("espacioDeProyecto con necesidades guardadas", () => {
     expect(html).toContain("Descartar Focos y grupo electrógeno");
   });
 
+  it("con la acción de la IA ofrece leer el guion, y las necesidades guardadas enseñan su frase (RF-03)", () => {
+    const acciones = { anadir: async () => ({}), marcar: async () => true, borrar: async () => true, extraerIA: async () => ({}) };
+    const conCita = espacioDeProyecto(guardado, [
+      { id: "n9", sceneId: "e1", category: "attrezzo", description: "Espejo", origin: "explicita", accepted: true, status: "pendiente", sourceQuote: "Clara se mira al espejo." },
+    ]);
+    const html = renderToString(createElement(TableroDesglose, { proyecto: conCita, acciones }));
+    expect(html).toContain("Leer el guion con IA");
+    expect(html).toContain("Del guion: &quot;Clara se mira al espejo.&quot;");
+  });
+
   it("sin acciones (un ejemplo) no deja añadir ni quitar y guarda las marcas en el navegador", () => {
     const html = renderToString(createElement(TableroDesglose, { proyecto: espacio }));
     expect(html).not.toContain("Añadir necesidad");
+    expect(html).not.toContain("Leer el guion con IA");
     expect(html).not.toContain("Quitar");
     expect(html).toContain("Deshacer mis marcas");
   });

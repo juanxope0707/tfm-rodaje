@@ -16,6 +16,7 @@
     "storyboard:ejemplo": "dotenv -e .env.local -- tsx scripts/generar-storyboard.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.88.0",

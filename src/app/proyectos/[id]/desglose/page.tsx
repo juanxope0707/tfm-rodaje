@@ -3,7 +3,7 @@ import { TableroDesglose } from "@/components/proyecto/tablero-desglose";
 import { pendingSuggestions, suggestNeeds } from "@/domain/suggested-needs";
 import { Cargando } from "../cargando";
 import { proyectoDe } from "../espacio";
-import { anadirNecesidad, borrarNecesidad, decidirSugerencia, marcarNecesidad } from "./acciones";
+import { anadirNecesidad, borrarNecesidad, decidirSugerencia, extraerConIA, marcarNecesidad } from "./acciones";
 
 export const metadata = { title: "Desglose" };
 
@@ -30,6 +30,7 @@ async function Contenido({ params }: { params: PageProps<"/proyectos/[id]/desglo
         marcar: marcarNecesidad.bind(null, id),
         borrar: borrarNecesidad.bind(null, id),
         decidir: decidirSugerencia.bind(null, id),
+        extraerIA: extraerConIA.bind(null, id),
       }}
     />
   );

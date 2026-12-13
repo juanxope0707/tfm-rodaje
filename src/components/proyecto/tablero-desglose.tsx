@@ -28,7 +28,11 @@ export interface AccionesDesglose {
   borrar: (needId: string) => Promise<boolean>;
   /** RF-04: aceptar (true) o descartar (false) una sugerencia de las reglas. */
   decidir?: (sceneId: string, rule: string, aceptar: boolean) => Promise<boolean>;
+  /** RF-03: la IA lee el guion guardado y añade lo que menciona, con la frase de la que sale. */
+  extraerIA?: (anterior: EstadoLecturaIA, formData: FormData) => Promise<EstadoLecturaIA>;
 }
+
+export type EstadoLecturaIA = { error?: string; aviso?: string };
 
 interface Marcas {
   conseguida: (n: Necesidad) => boolean;
@@ -83,6 +87,7 @@ export function TableroDesglose({
 
   return (
     <div className="flex flex-col gap-4">
+      {acciones?.extraerIA && <LecturaIA extraer={acciones.extraerIA} />}
       {NECESIDADES.length === 0 ? (
         <SinNecesidades editable={editable} />
       ) : (
@@ -301,7 +306,12 @@ function ItemNecesidad({ necesidad: n, marcas, escena }: { necesidad: Necesidad;
         >
           {tenemos && <Check className="size-3" strokeWidth={3.5} />}
         </span>
-        <span className={`min-w-0 flex-1 ${tenemos ? "text-muted-foreground line-through decoration-1" : ""}`}>{n.texto}</span>
+        <span
+          title={n.cita ? `Del guion: "${n.cita}"` : undefined}
+          className={`min-w-0 flex-1 ${tenemos ? "text-muted-foreground line-through decoration-1" : ""}`}
+        >
+          {n.texto}
+        </span>
       </label>
       {escena !== undefined && <span className="etiqueta shrink-0 pt-0.5">Esc. {escena}</span>}
       {n.origen === "ia" && (
@@ -468,6 +478,46 @@ function Sugerencias({
   );
 }
 
+/**
+ * RF-03: leer el guion con IA. Lo que propone se guarda solo si cita una frase real de su escena, y se ve
+ * como una necesidad más, con la frase al pasar por encima, para quitar lo que no sirva.
+ */
+function LecturaIA({ extraer }: { extraer: NonNullable<AccionesDesglose["extraerIA"]> }) {
+  const [estado, accion, pendiente] = useActionState(extraer, {});
+  return (
+    <form action={accion} className="superficie flex flex-col gap-2 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Sparkles aria-hidden className="size-5 shrink-0 text-[var(--marca)]" />
+        <div className="flex min-w-56 flex-1 flex-col gap-0.5">
+          <p className="titular text-[14px]">Leer el guion con IA</p>
+          <p className="text-[13px] text-muted-foreground">
+            Propone el attrezzo, el vestuario, los vehículos y lo demás que menciona cada escena, con la frase de la que
+            sale. Solo se guarda lo que el guion dice de verdad; revísalo y quita lo que no sirva.
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={pendiente}
+          className="boton-marca inline-flex h-9 items-center gap-1.5 px-3 text-[13px] font-semibold disabled:opacity-60"
+        >
+          <Sparkles aria-hidden className="size-3.5" />
+          {pendiente ? "Leyendo el guion…" : "Leer el guion"}
+        </button>
+      </div>
+      {estado.error && (
+        <p role="alert" className="text-[13px] text-[var(--rec)]">
+          {estado.error}
+        </p>
+      )}
+      {estado.aviso && (
+        <p role="status" className="text-[13px] text-emerald-700 dark:text-emerald-400">
+          {estado.aviso}
+        </p>
+      )}
+    </form>
+  );
+}
+
 /** Añadir a una escena lo que el desglose no ha sacado (RF-02). Plegado hasta que se pide. */
 function FormularioNecesidad({ anadir, escenaId }: { anadir: AccionesDesglose["anadir"]; escenaId: string }) {
   const [abierto, setAbierto] = useState(false);
@@ -559,7 +609,7 @@ function SinNecesidades({ editable }: { editable: boolean }) {
           Abajo está el desglose de cada escena con lo que ya sale del guion: localización, día o noche, páginas y quién
           habla.{" "}
           {editable
-            ? "Añade en cada escena el attrezzo, el vestuario, los vehículos y lo demás que haga falta conseguir, y márcalo cuando lo tengas. Cuando la IA lea el guion, propondrá lo que menciona."
+            ? 'Añade en cada escena el attrezzo, el vestuario, los vehículos y lo demás que haga falta conseguir, y márcalo cuando lo tengas. O pulsa "Leer el guion" para que la IA proponga lo que menciona.'
             : "El attrezzo, el vestuario, los vehículos y lo demás aparecerán aquí cuando la IA lea el guion, y cada cosa se podrá marcar como conseguida."}
         </p>
       </div>

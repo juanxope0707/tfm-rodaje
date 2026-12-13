@@ -4,43 +4,13 @@ import {
   decideSuggestion,
   removeNeed,
   setNeedStatus,
-  type NeedRepository,
-  type NewNeed,
-  type StoredNeed,
 } from "./necesidades";
+import { RepositorioEnMemoria } from "./__fixtures__/repositorio-necesidades";
 
 const PROYECTO = "11111111-1111-4111-8111-111111111111";
 const ESCENA = "22222222-2222-4222-8222-222222222222";
 const OTRA_ESCENA = "33333333-3333-4333-8333-333333333333";
 const AJENA = "44444444-4444-4444-8444-444444444444";
-
-/** Doble del puerto en memoria: guarda las necesidades por proyecto. */
-class RepositorioEnMemoria implements NeedRepository {
-  filas: (StoredNeed & { projectId: string })[] = [];
-  private siguiente = 1;
-
-  async list(projectId: string) {
-    return this.filas.filter((f) => f.projectId === projectId);
-  }
-
-  async add(projectId: string, n: NewNeed) {
-    const id = `00000000-0000-4000-8000-${String(this.siguiente++).padStart(12, "0")}`;
-    this.filas.push({ ...n, id, projectId, accepted: n.accepted ?? true, status: "pendiente" });
-    return id;
-  }
-
-  async setStatus(projectId: string, id: string, status: StoredNeed["status"]) {
-    const fila = this.filas.find((f) => f.projectId === projectId && f.id === id);
-    if (fila) fila.status = status;
-    return Boolean(fila);
-  }
-
-  async remove(projectId: string, id: string) {
-    const antes = this.filas.length;
-    this.filas = this.filas.filter((f) => !(f.projectId === projectId && f.id === id));
-    return this.filas.length < antes;
-  }
-}
 
 let repo: RepositorioEnMemoria;
 const escenas = [ESCENA, OTRA_ESCENA];
