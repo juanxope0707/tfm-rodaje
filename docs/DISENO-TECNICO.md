@@ -204,7 +204,7 @@ src/
   ejemplos (ADR-011). Un proyecto guardado se convierte a la forma de un ejemplo con
   `espacioDeProyecto` (`components/proyecto/proyecto-guardado.ts`): el desglose y el plan se recalculan
   con el dominio (ADR-002), las necesidades salen de la base de datos (ADR-016) y lo que aún no se guarda
-  (reparto, equipo, sitios reales, fechas, storyboard y presupuesto) queda vacío. Las pantallas reciben los datos del
+  (reparto, equipo, fechas, storyboard y presupuesto) queda vacío; los sitios reales se editan en su pantalla (ADR-019). Las pantallas reciben los datos del
   proyecto, no un slug, y piden sus consultas a `consultasDe(proyecto)`, así que no saben de dónde salen.
 - **Secciones:** resumen, guion, desglose, plan, localizaciones y hojas. Equipo, presupuesto y
   storyboard no salen en el menú hasta que tengan datos guardados.
@@ -320,6 +320,41 @@ src/
   de uso con dobles del puerto y del cupo (guiones que intentan dar órdenes, respuestas con categorías
   inventadas o campos de más, respuestas sin forma, tandas, límite diario y fallo a medias) y el adaptador
   con un cliente falso (petición sin herramientas, guion que intenta cerrar la etiqueta, negativas).
+
+### ADR-019 · Localizaciones reales: sitios que agrupan decorados y mapa con OpenStreetMap
+- **Decisión:** un sitio real (`places`) agrupa uno o varios decorados del guion (`sets`), como ya preveía
+  la migración inicial: no hace falta migración nueva. En la pantalla de localizaciones de un proyecto
+  guardado el organizador pone el nombre del sitio, su dirección y si está en la vía pública, y elige en
+  cada decorado en qué sitio se rueda. Casos de uso `updatePlace` y `moveSet`
+  (`application/localizaciones.ts`) con el puerto `PlaceRepository` y su adaptador de Supabase.
+- **Juntar es mover (RF-05):** juntar "CASA DE ANA - COCINA" con "PISO DE LUIS" es mover el decorado al
+  sitio del piso. Los días estimados y el plan ya agrupan por sitio (`estimateLocations` y
+  `proposeSchedule`, ADR-002), así que se recalculan solos al volver a leer el proyecto. "Un sitio propio"
+  lo separa en un sitio con su nombre. Los sitios que se quedan sin decorados no se borran: siguen en el
+  selector para poder deshacer. Dos sitios del mismo proyecto no pueden llamarse igual, porque el desglose
+  los agrupa por nombre.
+- **Aviso de permiso (RF-05):** `permitNotice` (`domain/locations.ts`, 100 %). Solo los exteriores (también
+  INT/EXT) pueden necesitar permiso. Si el organizador marca la vía pública, avisa del permiso del
+  ayuntamiento; si no está marcada pero algún exterior se llama como una calle, una plaza, una playa o una
+  parada, pide revisarlo. La app solo avisa: tramitar permisos queda fuera de alcance. Los ejemplos traen
+  su estado de permiso escrito a mano y no usan el cálculo.
+- **Mapa con OpenStreetMap, detrás de un puerto (RF-09):** el puerto `Geocoder` busca una dirección y
+  devuelve su punto. El adaptador `GeocodificadorNominatim` (`infrastructure/mapas/openstreetmap.ts`) usa la
+  búsqueda de Nominatim, gratis y sin clave, con un `User-Agent` que identifica la aplicación y un tiempo
+  máximo. El mapa es el `iframe` de OpenStreetMap con el recuadro de `mapBox` (dominio) y el marcador, más un
+  enlace para abrirlo aparte: sin librerías de mapas ni claves.
+- **Política de uso de Nominatim:** como mucho una petición por segundo y guardar los resultados. Solo se
+  busca cuando el organizador guarda una dirección nueva o que aún no tiene punto, y el punto se guarda en
+  `places`: ver el mapa no llama a Nominatim. Si no la encuentra o no responde, la dirección se guarda sin
+  punto y se explica; se puede volver a guardar más tarde.
+- **Privacidad:** a OpenStreetMap solo llega la dirección del sitio de rodaje que escribe el organizador,
+  nunca datos del equipo.
+- **Alternativas:** Google Maps o Mapbox (piden clave y cuenta de pago a partir de un uso), y Leaflet con
+  teselas propias (una dependencia más para lo mismo). Si hiciera falta más uso, se cambia el adaptador.
+- **Pruebas:** dominio al 100 %, casos de uso con dobles de los dos puertos (sin punto, sin respuesta,
+  nombres repetidos, decorados ajenos), el adaptador con un `fetch` falso, la pantalla pintada con un
+  proyecto guardado y `npm run check:rls` con cuatro casos más (B no ve, no cambia ni mueve los sitios de A
+  y no puede rodar su decorado en un sitio de A).
 
 ---
 

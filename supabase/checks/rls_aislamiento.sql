@@ -13,6 +13,7 @@ declare
   sa uuid;
   sb uuid;
   ea uuid;
+  la uuid;
   na uuid;
   n integer;
   q1 boolean;
@@ -30,7 +31,8 @@ begin
   perform set_config('role', 'authenticated', true);
 
   insert into public.projects (title) values ('Proyecto de A') returning id into pa;
-  insert into public.sets (project_id, name) values (pa, 'COCINA') returning id into sa;
+  insert into public.places (project_id, name) values (pa, 'CASA') returning id into la;
+  insert into public.sets (project_id, name, place_id) values (pa, 'COCINA', la) returning id into sa;
   insert into public.scenes (project_id, script_order, heading, int_ext, time_of_day, set_id, eighths)
   values (pa, 1, 'INT. COCINA - DÍA', 'INT', 'DIA', sa, 3) returning id into ea;
   insert into public.needs (project_id, scene_id, category, description, origin)
@@ -113,6 +115,25 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede colgar una necesidad de una escena de A' || E'\n';
 
+  -- Sitios reales (RF-05, RF-09)
+  select count(*) into n from public.places where project_id = pa;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no ve los sitios reales de A' || E'\n';
+
+  update public.places set address = 'Calle Falsa 1', is_public_road = true where id = la;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede cambiar la dirección de A' || E'\n';
+
+  update public.sets set place_id = null where id = sa;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede mover los decorados de A' || E'\n';
+
+  failed := false;
+  begin
+    update public.sets set place_id = la where id = sb;
+  exception when foreign_key_violation then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede rodar su decorado en el sitio de A' || E'\n';
+
   -- Crear un proyecto con su desglose de una vez (create_project_with_breakdown)
   select public.create_project_with_breakdown(
     'Corto de B', 'corto.fountain', E'INT. BAR - NOCHE\n\nEntra.\n', '{"autor":"B"}'::jsonb,
@@ -184,6 +205,10 @@ begin
 
   select count(*) into n from public.scenes where project_id = pa;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A conserva solo su escena' || E'\n';
+
+  select count(*) into n from public.sets st join public.places pl on pl.id = st.place_id
+  where st.id = sa and pl.id = la and pl.address is null and not pl.is_public_road;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'El sitio real de A sigue intacto' || E'\n';
 
   select count(*) into n from public.needs where id = na and status = 'pendiente';
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'La necesidad de A sigue intacta' || E'\n';

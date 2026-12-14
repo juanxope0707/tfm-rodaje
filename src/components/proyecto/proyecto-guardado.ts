@@ -46,8 +46,8 @@ function necesidadDe(n: StoredNeed): Necesidad {
 /**
  * Un proyecto guardado con la misma forma que los ejemplos, para que use las mismas pantallas
  * (ADR-011, ADR-014). El desglose y el plan se recalculan con el dominio y las necesidades salen de la
- * base de datos (ADR-016). Lo que todavía no se guarda (reparto, equipo, sitios reales, fechas,
- * storyboard y presupuesto) queda vacío, y cada pantalla explica por qué en lugar de inventarlo.
+ * base de datos (ADR-016). Los sitios reales los lee y edita su pantalla (ADR-019). Lo que todavía no se
+ * guarda (reparto, equipo, fechas, storyboard y presupuesto) queda vacío, y cada pantalla explica por qué en lugar de inventarlo.
  */
 export function espacioDeProyecto(proyecto: StoredProject, necesidades: readonly StoredNeed[] = []): ProyectoEjemplo {
   return {
