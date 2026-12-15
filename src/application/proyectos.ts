@@ -57,6 +57,8 @@ export interface StoredProject {
   author?: string;
   eighthsPerDay: number;
   maxLocationsPerDay: number;
+  /** Descanso mínimo entre jornadas, en horas (RF-10). 12 si no se ha leído. */
+  minRestHours?: number;
   scenes: StoredScene[];
 }
 

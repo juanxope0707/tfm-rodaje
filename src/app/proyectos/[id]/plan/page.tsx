@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import { minRestOf, warningScenesOf } from "@/application/plan";
 import { TableroPlan } from "@/components/proyecto/tablero-plan";
+import { RepositorioLugaresSupabase } from "@/infrastructure/supabase/repositorio-lugares";
 import { Cargando } from "../cargando";
 import { proyectoDe } from "../espacio";
+import { guardarPlan } from "./acciones";
 
 export const metadata = { title: "Plan de rodaje" };
 
@@ -14,14 +17,22 @@ export default function Pagina({ params }: PageProps<"/proyectos/[id]/plan">) {
 }
 
 async function Contenido({ params }: { params: PageProps<"/proyectos/[id]/plan">["params"] }) {
-  const { consultas } = await proyectoDe(params);
+  const { guardado, plan, consultas } = await proyectoDe(params);
+  const lugares = await new RepositorioLugaresSupabase().list(guardado.id);
   return (
-    <div className="flex flex-col gap-4">
-      <p className="superficie px-4 py-3 text-[13.5px] text-muted-foreground">
-        Las jornadas aún no tienen fecha y los cambios que hagas en las tiras todavía no se guardan: al volver, el plan
-        sale otra vez de la propuesta.
-      </p>
-      <TableroPlan proyecto={consultas.proyecto} />
-    </div>
+    <TableroPlan
+      proyecto={consultas.proyecto}
+      guardable={{
+        inicial: plan.days,
+        propuesta: plan.proposal,
+        guardado: plan.saved,
+        escenas: warningScenesOf(guardado),
+        // Solo cuentan los sitios con decorados: los vacíos no salen en el plan
+        sinDireccion: lugares.filter((l) => !l.address && l.sets.length > 0).map((l) => l.name),
+        descansoMinimo: minRestOf(guardado),
+        // La acción lleva el proyecto ya puesto y vuelve a comprobar la sesión (ver acciones.ts)
+        guardar: guardarPlan.bind(null, guardado.id),
+      }}
+    />
   );
 }

@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { StoredNeed } from "@/application/necesidades";
+import { planOf, warningScenesOf } from "@/application/plan";
 import type { StoredProject } from "@/application/proyectos";
 import { suggestNeeds } from "@/domain/suggested-needs";
 import { consultasDe } from "./datos-ejemplo";
@@ -163,5 +164,54 @@ describe("pantallas compartidas con un proyecto guardado", () => {
     expect(html).toContain("Jornada 1");
     expect(html).toContain("Sin fecha");
     expect(html).toContain("CALLE DEL TEATRO");
+  });
+
+  it("con plan guardado, las jornadas son las del organizador (RF-08)", () => {
+    const conPlan = espacioDeProyecto(guardado, [], [{ sceneIds: ["e2"] }, { sceneIds: ["e1"] }]);
+    expect(conPlan.analisis.schedule.map((d) => d.sceneIds)).toEqual([["e2"], ["e1"]]);
+    expect(consultasDe(conPlan).jornadaDe("e1")).toBe(2);
+  });
+
+  it("el plan guardable pide fecha y horas, avisa con el dominio y ofrece guardarlo (RF-09, RF-10)", () => {
+    const plan = planOf(guardado, [{ light: "NOCHE", sceneIds: ["e1", "e2"], date: "2027-03-01", callTime: "18:00" }]);
+    const html = renderToString(
+      createElement(TableroPlan, {
+        proyecto: espacioDeProyecto(guardado, [], plan.days),
+        guardable: {
+          inicial: plan.days,
+          propuesta: plan.proposal,
+          guardado: plan.saved,
+          escenas: warningScenesOf(guardado),
+          sinDireccion: ["CALLE DEL TEATRO"],
+          descansoMinimo: 12,
+          guardar: async () => ({ ok: true as const }),
+        },
+      }),
+    );
+    expect(html).toContain('type="date"');
+    expect(html).toContain('value="2027-03-01"');
+    expect(html).toContain('value="18:00"');
+    expect(html).toContain("Guardar plan");
+    expect(html).toContain("CALLE DEL TEATRO no tiene dirección");
+  });
+
+  it("sin plan guardado avisa de que es la propuesta y de las jornadas sin fecha", () => {
+    const plan = planOf(guardado, []);
+    const html = renderToString(
+      createElement(TableroPlan, {
+        proyecto: espacio,
+        guardable: {
+          inicial: plan.days,
+          propuesta: plan.proposal,
+          guardado: false,
+          escenas: warningScenesOf(guardado),
+          sinDireccion: [],
+          descansoMinimo: 12,
+          guardar: async () => ({ ok: true as const }),
+        },
+      }),
+    );
+    expect(html).toContain("todavía no se ha guardado");
+    expect(html).toContain("Jornada sin fecha");
   });
 });

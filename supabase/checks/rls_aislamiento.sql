@@ -15,6 +15,8 @@ declare
   ea uuid;
   la uuid;
   na uuid;
+  da uuid;
+  db uuid;
   n integer;
   q1 boolean;
   q2 boolean;
@@ -37,6 +39,9 @@ begin
   values (pa, 1, 'INT. COCINA - DÍA', 'INT', 'DIA', sa, 3) returning id into ea;
   insert into public.needs (project_id, scene_id, category, description, origin)
   values (pa, ea, 'attrezzo', 'Taza de café', 'explicita') returning id into na;
+  insert into public.shooting_days (project_id, day_number, light, shoot_date, call_time)
+  values (pa, 1, 'DIA', '2027-01-10', '08:00') returning id into da;
+  insert into public.day_scenes (project_id, shooting_day_id, scene_id, position) values (pa, da, ea, 1);
 
   select count(*) into n from public.projects;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A ve su proyecto' || E'\n';
@@ -134,6 +139,27 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede rodar su decorado en el sitio de A' || E'\n';
 
+  -- Plan de rodaje (RF-08, RF-09)
+  select count(*) into n from public.shooting_days where project_id = pa;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no ve las jornadas de A' || E'\n';
+
+  update public.shooting_days set shoot_date = '2030-01-01' where id = da;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede cambiar la fecha de una jornada de A' || E'\n';
+
+  delete from public.day_scenes where shooting_day_id = da;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede sacar escenas del plan de A' || E'\n';
+
+  insert into public.shooting_days (project_id, day_number, light) values (pb, 1, 'DIA') returning id into db;
+  failed := false;
+  begin
+    insert into public.day_scenes (project_id, shooting_day_id, scene_id, position) values (pb, db, ea, 1);
+  -- Salta antes la clave primaria (la escena ya está en una jornada) o, si no, la foránea compuesta
+  exception when foreign_key_violation or unique_violation then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede meter una escena de A en su jornada' || E'\n';
+
   -- Crear un proyecto con su desglose de una vez (create_project_with_breakdown)
   select public.create_project_with_breakdown(
     'Corto de B', 'corto.fountain', E'INT. BAR - NOCHE\n\nEntra.\n', '{"autor":"B"}'::jsonb,
@@ -209,6 +235,10 @@ begin
   select count(*) into n from public.sets st join public.places pl on pl.id = st.place_id
   where st.id = sa and pl.id = la and pl.address is null and not pl.is_public_road;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'El sitio real de A sigue intacto' || E'\n';
+
+  select count(*) into n from public.shooting_days d join public.day_scenes ds on ds.shooting_day_id = d.id
+  where d.id = da and d.shoot_date = '2027-01-10' and ds.scene_id = ea;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'El plan de A sigue intacto' || E'\n';
 
   select count(*) into n from public.needs where id = na and status = 'pendiente';
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'La necesidad de A sigue intacta' || E'\n';

@@ -77,7 +77,7 @@ export class RepositorioProyectosSupabase implements ProjectRepository {
     const supabase = await supabaseServidor();
     const { data: proyecto, error } = await supabase
       .from("projects")
-      .select("id, title, eighths_per_day, max_locations_per_day, scripts(title_page)")
+      .select("id, title, eighths_per_day, max_locations_per_day, min_rest_hours, scripts(title_page)")
       .eq("id", id)
       .maybeSingle();
     if (error) throw new Error(`No se pudo leer el proyecto: ${error.message}`);
@@ -101,6 +101,7 @@ export class RepositorioProyectosSupabase implements ProjectRepository {
       author: portada["autor"] ?? portada["author"],
       eighthsPerDay: proyecto.eighths_per_day,
       maxLocationsPerDay: proyecto.max_locations_per_day,
+      minRestHours: proyecto.min_rest_hours,
       scenes: z.array(EscenaFila).parse(filas).map((f) => ({
         id: f.id,
         order: f.script_order,

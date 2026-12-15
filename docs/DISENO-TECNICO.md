@@ -204,12 +204,13 @@ src/
   ejemplos (ADR-011). Un proyecto guardado se convierte a la forma de un ejemplo con
   `espacioDeProyecto` (`components/proyecto/proyecto-guardado.ts`): el desglose y el plan se recalculan
   con el dominio (ADR-002), las necesidades salen de la base de datos (ADR-016) y lo que aún no se guarda
-  (reparto, equipo, fechas, storyboard y presupuesto) queda vacío; los sitios reales se editan en su pantalla (ADR-019). Las pantallas reciben los datos del
+  (reparto, equipo, storyboard y presupuesto) queda vacío; los sitios reales se editan en su pantalla (ADR-019)
+  y el plan, con sus fechas, en la suya (ADR-020). Las pantallas reciben los datos del
   proyecto, no un slug, y piden sus consultas a `consultasDe(proyecto)`, así que no saben de dónde salen.
 - **Secciones:** resumen, guion, desglose, plan, localizaciones y hojas. Equipo, presupuesto y
   storyboard no salen en el menú hasta que tengan datos guardados.
 - **Vacío y explicado:** cada pantalla dice qué falta y dónde aparecerá (sin necesidades, sin fechas,
-  sin hojas), nunca rellena con datos de ejemplo. El plan avisa de que mover tiras aún no se guarda.
+  sin hojas), nunca rellena con datos de ejemplo.
 - **Lectura:** el layout y la página piden el proyecto a la vez; `cache` de React hace una sola
   lectura por petición. Todo va dentro de `Suspense` porque depende de la sesión (`cacheComponents`).
   Si la RLS no deja verlo, 404.
@@ -355,6 +356,42 @@ src/
   nombres repetidos, decorados ajenos), el adaptador con un `fetch` falso, la pantalla pintada con un
   proyecto guardado y `npm run check:rls` con cuatro casos más (B no ve, no cambia ni mueve los sitios de A
   y no puede rodar su decorado en un sitio de A).
+
+### ADR-020 · Plan ajustado y con fechas: se guarda entero y los avisos son del dominio
+- **Decisión:** el organizador mueve las tiras entre jornadas, añade o quita jornadas y pone a cada una
+  fecha, hora de citación y hora de fin; después guarda el plan entero de una vez. Se guarda en
+  `shooting_days` y `day_scenes` (migración inicial), sin migración nueva. Mientras no se guarda, el plan es
+  la propuesta del dominio (RF-07) y la pantalla lo dice.
+- **Piezas:** `reconcilePlan`, `restHours`, `planWarnings` y `warningText` en el dominio
+  (`domain/plan.ts`, 100 %); el puerto `PlanRepository` con `planOf`, `scheduleOf`, `warningScenesOf` y el
+  caso de uso `savePlan` (`application/plan.ts`); el adaptador `RepositorioPlanSupabase`.
+- **Guardar entero, no cada movimiento:** con el selector y el arrastre se prueban varias combinaciones
+  mirando los avisos, y se guarda cuando cuadra. Una sola acción, una sola validación: cada escena del guion
+  va una vez (no se pierde ninguna al mover tiras), fechas que existen, horas HH:MM y como mucho 60 jornadas.
+  La luz de cada jornada (columna `light`) la calcula el caso de uso, no la manda el navegador.
+- **El resto de pantallas siguen al plan (RF-08):** `espacioDeProyecto` cambia la propuesta por las jornadas
+  guardadas (`scheduleOf`), así que el desglose por jornada y las hojas usan el plan del organizador. Si el
+  guion tuviera escenas que no están en el plan guardado, `reconcilePlan` las pone en una jornada nueva al
+  final, y quita las que ya no existen.
+- **Avisos (RF-10), funciones puras que se recalculan en cada cambio:** jornada con escenas y sin fecha,
+  localización sin dirección (con los sitios de ADR-019), descanso entre el fin de una jornada y la citación
+  de la siguiente por debajo de `projects.min_rest_hours` (12 h por defecto; una jornada que acaba de
+  madrugada termina al día siguiente, y dos jornadas que se pisan avisan de que se solapan), jornada que pasa
+  del ritmo, menores en escenas de noche (con la regla de menores de ADR-017) e intérprete que viene un día por
+  una sola escena. Este último es informativo y solo sale si esa persona tiene más escenas en otras jornadas:
+  si solo tiene una en todo el guion no hay nada que agrupar. Las horas se cuentan en UTC sobre la fecha, sin
+  husos ni cambios de hora: es una comprobación de descanso, no un calendario.
+- **Ejemplos:** usan las mismas funciones de avisos con sus fechas y citaciones escritas a mano (sin hora de
+  fin, así que no calculan el descanso, y sus menores ya van en sus necesidades escritas a mano); mover tiras
+  en un ejemplo no se guarda.
+- **Límite conocido:** guardar borra el plan anterior y escribe el nuevo en tres peticiones, sin
+  transacción (una función en la base de datos pediría una migración). Si falla a medias, el proyecto se
+  queda sin plan guardado, la pantalla vuelve a enseñar la propuesta y el error se explica; no quedan datos
+  de otro proyecto ni escenas repetidas, porque las claves lo impiden.
+- **Pruebas:** dominio al 100 %, el caso de uso con dobles de los puertos (escenas que faltan, repetidas o
+  ajenas, fechas imposibles, horas no válidas, proyectos ajenos), la pantalla pintada con un plan guardado y
+  `npm run check:rls` con cinco casos más (B no ve, no cambia ni vacía las jornadas de A, no mete escenas de A
+  en las suyas y el plan de A sigue intacto).
 
 ---
 

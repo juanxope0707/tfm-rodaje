@@ -1,5 +1,7 @@
 import type { NeedCategory, StoredNeed } from "@/application/necesidades";
+import { scheduleOf } from "@/application/plan";
 import { analysisOf, type StoredProject } from "@/application/proyectos";
+import type { PlanDay } from "@/domain/plan";
 import type { Departamento, Necesidad, ProyectoEjemplo } from "@/content/ejemplos/tipos";
 
 /** Cada categoría de la tabla `needs` con el departamento (y su color) de las pantallas. */
@@ -46,16 +48,22 @@ function necesidadDe(n: StoredNeed): Necesidad {
 /**
  * Un proyecto guardado con la misma forma que los ejemplos, para que use las mismas pantallas
  * (ADR-011, ADR-014). El desglose y el plan se recalculan con el dominio y las necesidades salen de la
- * base de datos (ADR-016). Los sitios reales los lee y edita su pantalla (ADR-019). Lo que todavía no se
+ * base de datos (ADR-016) y el plan, si se ha guardado, es el del organizador (ADR-020). Los sitios reales los lee y edita su pantalla (ADR-019). Lo que todavía no se
  * guarda (reparto, equipo, fechas, storyboard y presupuesto) queda vacío, y cada pantalla explica por qué en lugar de inventarlo.
  */
-export function espacioDeProyecto(proyecto: StoredProject, necesidades: readonly StoredNeed[] = []): ProyectoEjemplo {
+export function espacioDeProyecto(
+  proyecto: StoredProject,
+  necesidades: readonly StoredNeed[] = [],
+  plan?: readonly PlanDay[],
+): ProyectoEjemplo {
+  const analisis = analysisOf(proyecto);
   return {
     slug: proyecto.id,
     formato: "",
     resumen: "",
     guion: "",
-    analisis: analysisOf(proyecto),
+    // Con plan guardado, las jornadas son las suyas: el desglose por jornada y las hojas lo siguen (RF-08)
+    analisis: plan ? { ...analisis, schedule: scheduleOf(proyecto, plan) } : analisis,
     // Las sugerencias descartadas no cuentan (RF-04, ADR-017)
     necesidades: necesidades.filter((n) => n.accepted).map(necesidadDe),
     reparto: [],
