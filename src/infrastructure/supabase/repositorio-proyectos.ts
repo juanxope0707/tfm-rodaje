@@ -6,7 +6,7 @@ import type {
   ProjectSummary,
   StoredProject,
 } from "@/application/proyectos";
-import { supabaseServidor } from "./servidor";
+import { supabaseServidor, type ClienteSupabase } from "./servidor";
 
 /**
  * Adaptador de ProjectRepository sobre Supabase. Usa siempre la sesión del usuario: la RLS
@@ -31,8 +31,11 @@ const EscenaFila = z.object({
 });
 
 export class RepositorioProyectosSupabase implements ProjectRepository {
+  /** Por defecto, la sesión del usuario (RLS). La hoja pública pasa el cliente de servidor (ADR-022). */
+  constructor(private readonly cliente: () => Promise<ClienteSupabase> = supabaseServidor) {}
+
   async create(d: NewProjectData): Promise<string> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase.rpc("create_project_with_breakdown", {
       p_title: d.title,
       p_file_name: d.fileName,
@@ -58,7 +61,7 @@ export class RepositorioProyectosSupabase implements ProjectRepository {
   }
 
   async list(): Promise<ProjectSummary[]> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("projects")
       .select("id, title, updated_at, scenes(count)")
@@ -74,7 +77,7 @@ export class RepositorioProyectosSupabase implements ProjectRepository {
 
   async get(id: string): Promise<StoredProject | null> {
     if (!z.string().uuid().safeParse(id).success) return null;
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data: proyecto, error } = await supabase
       .from("projects")
       .select("id, title, eighths_per_day, max_locations_per_day, min_rest_hours, scripts(title_page)")

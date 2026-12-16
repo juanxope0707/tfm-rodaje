@@ -205,7 +205,8 @@ src/
   `espacioDeProyecto` (`components/proyecto/proyecto-guardado.ts`): el desglose y el plan se recalculan
   con el dominio (ADR-002), las necesidades salen de la base de datos (ADR-016) y lo que aún no se guarda
   (reparto, equipo, storyboard y presupuesto) queda vacío; los sitios reales se editan en su pantalla (ADR-019)
-  y el plan, con sus fechas, en la suya (ADR-020). Las pantallas reciben los datos del
+  y el plan, con sus fechas, en la suya (ADR-020). El equipo y los enlaces de hoja se gestionan en la
+  pantalla de hojas (ADR-022). Las pantallas reciben los datos del
   proyecto, no un slug, y piden sus consultas a `consultasDe(proyecto)`, así que no saben de dónde salen.
 - **Secciones:** resumen, guion, desglose, plan, localizaciones y hojas. Equipo, presupuesto y
   storyboard no salen en el menú hasta que tengan datos guardados.
@@ -407,6 +408,37 @@ src/
 - **Permisos mínimos:** el flujo solo lee el repositorio (`permissions: contents: read`) y cancela la
   ejecución anterior de la misma rama.
 
+### ADR-022 · Hoja de rodaje por persona con enlace
+- **Decisión:** en la pantalla de hojas el organizador apunta al equipo (nombre, puesto y, si actúa, el
+  personaje del guion), reparte las necesidades ("quién trae qué") y crea un enlace por persona. El enlace
+  abre `/hoja/<token>`: una página pública, de solo lectura y lista para imprimir, con la hora de citación,
+  el sitio con mapa, sus escenas y lo que le toca traer (RF-11). Sin migración: `crew_members`,
+  `call_links` y `needs.responsible_id` ya estaban en el esquema inicial (ADR-006).
+- **Qué ve cada persona (dominio, `domain/call-sheet.ts`, 100 %):** un intérprete ve las jornadas en las que
+  sale su personaje y solo sus escenas; el equipo técnico ve todas las jornadas con escenas, enteras. "Te
+  toca traer" son las necesidades que tiene asignadas en esas escenas; a un intérprete se le añaden el
+  vestuario y el maquillaje de sus escenas aunque los lleve otra persona. Las sugerencias descartadas no salen.
+- **El token:** 16 bytes de `crypto.randomBytes` en base64url (22 caracteres). Se guarda solo su SHA-256; el
+  token en claro se enseña una vez, al crearlo, y no se puede recuperar: si se pierde, se crea otro. Un
+  enlace nuevo revoca los anteriores de esa persona. Un token con otra forma no llega a buscarse.
+- **Caducidad:** fin del día (UTC) una semana después de la última jornada con fecha. Por eso hace falta un
+  plan guardado con fechas para compartir; la pantalla lo explica y el botón no se activa hasta entonces.
+- **Lectura pública:** sin sesión no hay RLS que valga, así que la ruta usa la clave secreta del servidor
+  (`SUPABASE_SECRET_KEY`, `server-only`). El caso de uso `openCallSheet` valida el token antes de leer nada,
+  y todo lo demás se lee con los mismos repositorios de siempre, a los que se les pasa ese cliente, siempre
+  filtrando por el proyecto del enlace. Un enlace que no existe, caducado o revocado enseña un mensaje sin
+  ningún dato del proyecto. La página lleva `noindex` y `referrer: no-referrer` (el mapa de OpenStreetMap no
+  recibe la URL con el token). Sin la clave, los enlaces se crean igual y la hoja dice que no está disponible.
+- **Por qué no una función de base de datos con `security definer`:** pediría una migración y repetir en SQL
+  lo que ya hace el dominio (qué jornadas y escenas le tocan a cada persona). Con la clave secreta en una
+  sola ruta, la lógica vive en un único sitio y se prueba con dobles.
+- **Pruebas:** dominio al 100 %, casos de uso con dobles (personajes inventados o repetidos, enlaces sin
+  fechas, de otro proyecto, sustituidos, caducados y revocados, que el token en claro no se guarda), el
+  servicio de tokens, la hoja y el panel pintados, y `npm run check:rls` con seis casos más (B no ve el
+  equipo ni los enlaces de A, no revoca sus enlaces ni crea uno para su equipo, y sin sesión no se leen).
+- **Límites conocidos:** RF-12 (cambios destacados desde la última vez) y RF-13 (hoja general en PDF) siguen
+  fuera; la hoja de cada persona se imprime desde el navegador.
+
 ---
 
 ## 3. Modelo de datos
@@ -451,7 +483,7 @@ erDiagram
 | Inyección de prompt en el guion (OWASP LLM01) | El guion va como dato delimitado, la IA no tiene herramientas, la salida se valida con Zod y nada de lo que devuelve se ejecuta |
 | Consumo sin límites (OWASP LLM10) | Cuenta obligatoria para usar IA, contador diario por usuario y demo pregenerada |
 | Fuga de claves | Claves solo en servidor, `.env.local` fuera del repo, `.env.example` documentado (RNF-05) |
-| Enlaces de hoja | Token de 128 bits, hash en BD, caducidad y revocación (ADR-006) |
+| Enlaces de hoja | Token de 128 bits, hash SHA-256 en BD, caducidad y revocación (ADR-006). La hoja pública no se indexa ni manda el token en la cabecera Referer; la clave secreta solo se usa en esa ruta y filtrando por el proyecto del enlace (ADR-022) |
 | Datos del equipo | Solo nombre, rol y contacto opcional. Aviso de privacidad |
 
 ---

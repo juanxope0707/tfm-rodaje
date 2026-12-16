@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { PlanRepository, SavedDay } from "@/application/plan";
-import { supabaseServidor } from "./servidor";
+import { supabaseServidor, type ClienteSupabase } from "./servidor";
 
 /**
  * Adaptador de PlanRepository sobre `shooting_days` y `day_scenes` (migración inicial). Va con la sesión
@@ -24,9 +24,12 @@ const JornadaFila = z.object({
 const hora = (t: string | null) => (t ? t.slice(0, 5) : undefined);
 
 export class RepositorioPlanSupabase implements PlanRepository {
+  /** Por defecto, la sesión del usuario (RLS). La hoja pública pasa el cliente de servidor (ADR-022). */
+  constructor(private readonly cliente: () => Promise<ClienteSupabase> = supabaseServidor) {}
+
   async get(projectId: string): Promise<SavedDay[]> {
     if (!z.string().uuid().safeParse(projectId).success) return [];
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("shooting_days")
       .select("id, day_number, light, shoot_date, call_time, wrap_time, day_scenes(scene_id, position)")
@@ -50,7 +53,7 @@ export class RepositorioPlanSupabase implements PlanRepository {
    * falla a medias, el proyecto se queda sin plan guardado y vuelve a enseñar la propuesta (ADR-020).
    */
   async replace(projectId: string, days: SavedDay[]): Promise<void> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const borrado = await supabase.from("shooting_days").delete().eq("project_id", projectId);
     if (borrado.error) throw new Error(`No se pudo guardar el plan: ${borrado.error.message}`);
 

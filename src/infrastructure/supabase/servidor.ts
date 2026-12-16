@@ -1,7 +1,10 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+
+export type ClienteSupabase = SupabaseClient;
 
 export function supabaseConfigurado(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -49,4 +52,21 @@ export async function usuarioActual(): Promise<Usuario | null> {
   const claims = data?.claims;
   if (!claims?.sub) return null;
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+}
+
+/** La hoja pública de rodaje necesita la clave secreta del servidor (ADR-006, ADR-022). */
+export function claveSecretaConfigurada(): boolean {
+  return supabaseConfigurado() && Boolean(process.env.SUPABASE_SECRET_KEY);
+}
+
+/**
+ * Cliente con la clave secreta: se salta la RLS. Solo lo usa la hoja pública de rodaje, después de validar
+ * el token, y siempre filtrando por el proyecto del enlace (ADR-022). Nunca llega al navegador
+ * (`server-only`) ni se usa con datos que pida un usuario con sesión.
+ */
+export async function supabaseSecreto(): Promise<ClienteSupabase> {
+  await io();
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }

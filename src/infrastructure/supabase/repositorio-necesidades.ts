@@ -7,7 +7,8 @@ import {
   type NewNeed,
   type StoredNeed,
 } from "@/application/necesidades";
-import { supabaseServidor } from "./servidor";
+import type { NeedAssigner } from "@/application/hojas";
+import { supabaseServidor, type ClienteSupabase } from "./servidor";
 
 /**
  * Adaptador de NeedRepository sobre la tabla `needs` (migración inicial). Va con la sesión del
@@ -29,10 +30,13 @@ const NecesidadFila = z.object({
 
 const COLUMNAS = "id, scene_id, category, description, origin, accepted, status, responsible_id, source_quote";
 
-export class RepositorioNecesidadesSupabase implements NeedRepository {
+export class RepositorioNecesidadesSupabase implements NeedRepository, NeedAssigner {
+  /** Por defecto, la sesión del usuario (RLS). La hoja pública pasa el cliente de servidor (ADR-022). */
+  constructor(private readonly cliente: () => Promise<ClienteSupabase> = supabaseServidor) {}
+
   async list(projectId: string): Promise<StoredNeed[]> {
     if (!z.string().uuid().safeParse(projectId).success) return [];
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("needs")
       .select(COLUMNAS)
@@ -56,7 +60,7 @@ export class RepositorioNecesidadesSupabase implements NeedRepository {
   }
 
   async add(projectId: string, n: NewNeed): Promise<string> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("needs")
       .insert({
@@ -75,7 +79,7 @@ export class RepositorioNecesidadesSupabase implements NeedRepository {
   }
 
   async setStatus(projectId: string, needId: string, status: NeedStatus): Promise<boolean> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("needs")
       .update({ status })
@@ -87,7 +91,7 @@ export class RepositorioNecesidadesSupabase implements NeedRepository {
   }
 
   async remove(projectId: string, needId: string): Promise<boolean> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("needs")
       .delete()
@@ -95,6 +99,19 @@ export class RepositorioNecesidadesSupabase implements NeedRepository {
       .eq("id", needId)
       .select("id");
     if (error) throw new Error(`No se pudo borrar la necesidad: ${error.message}`);
+    return (data ?? []).length > 0;
+  }
+
+  /** Quién lleva la necesidad (RF-11). La clave foránea compuesta impide asignar a alguien de otro proyecto. */
+  async setResponsible(projectId: string, needId: string, memberId: string | null): Promise<boolean> {
+    const supabase = await this.cliente();
+    const { data, error } = await supabase
+      .from("needs")
+      .update({ responsible_id: memberId })
+      .eq("project_id", projectId)
+      .eq("id", needId)
+      .select("id");
+    if (error) throw new Error(`No se pudo asignar la necesidad: ${error.message}`);
     return (data ?? []).length > 0;
   }
 }

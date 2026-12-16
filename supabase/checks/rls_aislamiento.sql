@@ -17,6 +17,8 @@ declare
   na uuid;
   da uuid;
   db uuid;
+  ca uuid;
+  ka uuid;
   n integer;
   q1 boolean;
   q2 boolean;
@@ -42,6 +44,10 @@ begin
   insert into public.shooting_days (project_id, day_number, light, shoot_date, call_time)
   values (pa, 1, 'DIA', '2027-01-10', '08:00') returning id into da;
   insert into public.day_scenes (project_id, shooting_day_id, scene_id, position) values (pa, da, ea, 1);
+  insert into public.crew_members (project_id, name, role) values (pa, 'Luz', 'Sonido') returning id into ca;
+  insert into public.call_links (project_id, crew_member_id, token_hash, expires_at)
+  values (pa, ca, repeat('a', 64), '2027-01-17 23:59:59+00') returning id into ka;
+  update public.needs set responsible_id = ca where id = na;
 
   select count(*) into n from public.projects;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'A ve su proyecto' || E'\n';
@@ -160,6 +166,25 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede meter una escena de A en su jornada' || E'\n';
 
+  -- Equipo y enlaces de hoja (RF-11, ADR-006)
+  select count(*) into n from public.crew_members where project_id = pa;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no ve el equipo de A' || E'\n';
+
+  select count(*) into n from public.call_links where project_id = pa;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no ve los enlaces de A' || E'\n';
+
+  update public.call_links set revoked_at = now() where id = ka;
+  get diagnostics n = row_count;
+  report := report || case when n = 0 then 'OK    ' else 'FALLO ' end || 'B no puede revocar un enlace de A' || E'\n';
+
+  failed := false;
+  begin
+    insert into public.call_links (project_id, crew_member_id, token_hash, expires_at)
+    values (pb, ca, repeat('b', 64), now() + interval '7 days');
+  exception when foreign_key_violation then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'B no puede crear un enlace para alguien del equipo de A' || E'\n';
+
   -- Crear un proyecto con su desglose de una vez (create_project_with_breakdown)
   select public.create_project_with_breakdown(
     'Corto de B', 'corto.fountain', E'INT. BAR - NOCHE\n\nEntra.\n', '{"autor":"B"}'::jsonb,
@@ -222,6 +247,13 @@ begin
   end;
   report := report || case when failed then 'OK    ' else 'FALLO ' end || 'Sin sesión no se crean proyectos' || E'\n';
 
+  failed := false;
+  begin
+    select count(*) into n from public.call_links;
+  exception when insufficient_privilege then failed := true;
+  end;
+  report := report || case when failed then 'OK    ' else 'FALLO ' end || 'Sin sesión no se leen los enlaces de hoja' || E'\n';
+
   -- ---------------------------------------------------------------- A sigue intacto
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   perform set_config('role', 'authenticated', true);
@@ -239,6 +271,10 @@ begin
   select count(*) into n from public.shooting_days d join public.day_scenes ds on ds.shooting_day_id = d.id
   where d.id = da and d.shoot_date = '2027-01-10' and ds.scene_id = ea;
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'El plan de A sigue intacto' || E'\n';
+
+  select count(*) into n from public.call_links k join public.crew_members c on c.id = k.crew_member_id
+  where k.id = ka and k.revoked_at is null and c.id = ca;
+  report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'El enlace y el equipo de A siguen intactos' || E'\n';
 
   select count(*) into n from public.needs where id = na and status = 'pendiente';
   report := report || case when n = 1 then 'OK    ' else 'FALLO ' end || 'La necesidad de A sigue intacta' || E'\n';

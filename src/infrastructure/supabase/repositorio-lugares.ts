@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { PlaceChanges, PlaceRepository, StoredPlace } from "@/application/localizaciones";
-import { supabaseServidor } from "./servidor";
+import { supabaseServidor, type ClienteSupabase } from "./servidor";
 
 /**
  * Adaptador de PlaceRepository sobre `places` y `sets` (migración inicial). Va con la sesión del usuario:
@@ -20,9 +20,12 @@ const LugarFila = z.object({
 });
 
 export class RepositorioLugaresSupabase implements PlaceRepository {
+  /** Por defecto, la sesión del usuario (RLS). La hoja pública pasa el cliente de servidor (ADR-022). */
+  constructor(private readonly cliente: () => Promise<ClienteSupabase> = supabaseServidor) {}
+
   async list(projectId: string): Promise<StoredPlace[]> {
     if (!z.string().uuid().safeParse(projectId).success) return [];
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("places")
       .select("id, name, address, latitude, longitude, is_public_road, sets(id, name)")
@@ -43,7 +46,7 @@ export class RepositorioLugaresSupabase implements PlaceRepository {
   }
 
   async update(projectId: string, placeId: string, c: PlaceChanges): Promise<boolean> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("places")
       .update({
@@ -61,14 +64,14 @@ export class RepositorioLugaresSupabase implements PlaceRepository {
   }
 
   async create(projectId: string, name: string): Promise<string> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase.from("places").insert({ project_id: projectId, name }).select("id").single();
     if (error) throw new Error(`No se pudo crear la localización: ${error.message}`);
     return z.string().uuid().parse(data.id);
   }
 
   async moveSet(projectId: string, setId: string, placeId: string): Promise<boolean> {
-    const supabase = await supabaseServidor();
+    const supabase = await this.cliente();
     const { data, error } = await supabase
       .from("sets")
       .update({ place_id: placeId })
