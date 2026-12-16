@@ -393,6 +393,20 @@ src/
   `npm run check:rls` con cinco casos más (B no ve, no cambia ni vacía las jornadas de A, no mete escenas de A
   en las suyas y el plan de A sigue intacto).
 
+### ADR-021 · Integración continua con GitHub Actions
+- **Decisión:** cada push y cada pull request a `main` pasan por `.github/workflows/ci.yml`: `npm ci`,
+  `next typegen`, lint, `tsc`, tests con cobertura (falla si el dominio baja del 100 %, RNF-04),
+  `npm audit --audit-level=high` y `next build`. Un solo trabajo en Ubuntu con Node 24 y la caché de npm.
+- **Sin claves en el CI:** los tests no llaman a servicios externos (los adaptadores se prueban con dobles o
+  con respuestas grabadas) y la app compila y enseña los ejemplos sin variables de entorno (ADR-009). Así
+  el CI no guarda secretos y un fork lo puede ejecutar igual.
+- **`next typegen` antes de `tsc`:** en un clon limpio no existen los tipos de rutas (`PageProps`,
+  `LayoutProps`) hasta que Next los genera; sin ese paso `tsc` falla aunque el código esté bien.
+- **Fuera del CI:** `npm run check:rls` necesita la base remota y dos usuarios de prueba, así que se ejecuta a
+  mano después de cada cambio de datos. Los tests de extremo a extremo quedan para cuando haya despliegue.
+- **Permisos mínimos:** el flujo solo lee el repositorio (`permissions: contents: read`) y cancela la
+  ejecución anterior de la misma rama.
+
 ---
 
 ## 3. Modelo de datos

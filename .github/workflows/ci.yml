@@ -1,0 +1,53 @@
+# Integración continua: cada push y cada pull request a main pasan por lo mismo que se pide antes de
+# un commit (docs/DISENO-TECNICO.md, ADR-021). Los tests no necesitan claves ni base de datos: los
+# adaptadores externos se prueban con dobles y la demo funciona sin variables de entorno (ADR-009).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Lint, tipos, tests y auditoría
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Next genera los tipos de rutas (PageProps, LayoutProps) que necesita tsc en un clon limpio.
+      - name: Generar tipos de rutas
+        run: npx next typegen
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      # Falla si el dominio baja del 100 % de cobertura (vitest.config.mts).
+      - name: Tests con cobertura
+        run: npm run test:coverage
+
+      - name: Auditoría de dependencias
+        run: npm audit --audit-level=high
+
+      - name: Compilar
+        run: npm run build
