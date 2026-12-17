@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "supabase": "dotenv -o -e .env.supabase -- supabase",
     "check:rls": "node scripts/rls-check.mjs",
-    "storyboard:ejemplo": "dotenv -e .env.local -- tsx scripts/generar-storyboard.ts"
+    "storyboard:ejemplo": "dotenv -e .env.local -- tsx scripts/generar-storyboard.ts",
+    "usuario:prueba": "dotenv -e .env.local -- tsx --tsconfig scripts/tsconfig.json scripts/crear-usuario-prueba.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

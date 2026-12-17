@@ -2,40 +2,154 @@
 
 Trabajo de Fin de Máster del **Máster en Desarrollo con IA** (BIG School).
 
-Herramienta gratuita y en español para cortos y producciones pequeñas: subes el guion y obtienes el
-desglose por escenas, las localizaciones con sus días estimados, la lista de necesidades por
-departamento, una propuesta de plan de rodaje y una hoja de rodaje para cada persona del equipo.
+Herramienta gratuita y en español para cortos y producciones pequeñas. Subes el guion y obtienes el
+desglose por escenas, las localizaciones con sus días estimados, la lista de necesidades por departamento,
+una propuesta de plan de rodaje y una hoja de rodaje para cada persona del equipo, que la abre en el móvil
+sin crear cuenta.
 
-> Estado: en desarrollo. Ya está hecho el núcleo del dominio (lector de guiones, duración en octavos
-> y propuesta de plan) con sus tests. La interfaz y el despliegue llegan en las siguientes fases.
+## El problema
 
-## Documentación
+En un corto, la misma persona dirige, produce y hace de ayudante de dirección. Con el guion terminado le
+toca desglosarlo a mano, calcular cuántos días hacen falta, conseguir todo prestado y avisar a cada persona
+de dónde y a qué hora tiene que estar. Las herramientas que lo hacen son de pago, en inglés y pensadas para
+producciones grandes. La propuesta: **del guion al rodaje en una tarde**.
 
-- [Especificación](docs/ESPECIFICACION.md): problema, usuarios, historias de usuario y fases.
-- [Diseño técnico](docs/DISENO-TECNICO.md): arquitectura, decisiones (ADR), modelo de datos,
-  seguridad y estrategia de tests.
+## Qué hace
 
-## Arquitectura en una línea
+| | Funcionalidad | Requisito |
+|---|---|---|
+| Guion | Sube el guion en **Fountain** o en **PDF con texto** (exportado de Final Draft, Fade In, WriterDuet...). Un PDF escaneado se rechaza explicando por qué | RF-01 |
+| Desglose | Escenas con número, interior o exterior, día o noche, localización, personajes y duración en **octavos de página** | RF-02 |
+| Necesidades | Lo que el guion nombra lo lee **Claude** y solo se guarda si cita una frase real de su escena. Lo que el guion no dice pero el rodaje exige (noche exterior, coche en marcha, menores, animales, agua, lluvia) lo sugieren **reglas en código**. Estado, responsable y vistas por departamento, localización y jornada | RF-03, RF-04, RF-06 |
+| Localizaciones | Decorados agrupados en sitios reales, con dirección y **mapa de OpenStreetMap**, y aviso de permiso en la vía pública | RF-05 |
+| Plan de rodaje | Propuesta **determinista** por localización y día o noche; mover escenas entre jornadas, fechas, citación y fin. Avisos: jornada sin fecha, sitio sin dirección, descanso corto, ritmo, menores de noche | RF-07 a RF-10 |
+| Hojas de rodaje | Un **enlace por persona**, revocable y con caducidad, con su citación, el sitio con mapa, sus escenas y lo que le toca traer. Lista para imprimir | RF-11 |
+| Storyboard | Fichas de personaje y una viñeta por plano en estilo boceto, con OpenAI o Gemini | RF-14 a RF-16 |
+| Demo | Dos cortos de ejemplo completos (**Marea baja** y **El último tranvía**) que se abren sin cuenta, también con presupuesto y storyboard | RF-17 |
 
-Capas con la regla de dependencias de Clean Architecture: un **dominio en TypeScript puro**
-(cubierto al 100 % por tests) que no conoce ni Next.js, ni Supabase, ni la IA. La IA solo lee el
-guion. El plan de rodaje lo calcula código determinista, testeable y gratis de recalcular.
+Lo que queda fuera a propósito (presupuesto contable, partes diarios, disponibilidad de actores, permisos)
+está en la sección 3 de la [especificación](docs/ESPECIFICACION.md).
+
+## Cómo está hecha
+
+```mermaid
+flowchart TB
+  UI["Interfaz · Next.js App Router<br/>páginas, server actions"] --> APP
+  APP["Aplicación · casos de uso y puertos"] --> DOM
+  INF["Infraestructura · Supabase, Claude,<br/>OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
+  DOM["Dominio · TypeScript puro<br/>lector de Fountain, octavos, plan, avisos, reglas"]
+```
+
+- **Clean Architecture:** el dominio no conoce ni Next.js, ni Supabase, ni la IA, y tiene **100 % de
+  cobertura** (el CI falla si baja). Los casos de uso solo hablan con puertos; los adaptadores se inyectan.
+- **La IA solo lee (ADR-002):** el plan, los octavos y los avisos son funciones puras, testeables y gratis
+  de recalcular. Lo que devuelve la IA se valida con Zod y el guion va siempre como dato, nunca como
+  instrucción (OWASP LLM01).
+- **Seguridad:** RLS en todas las tablas con una prueba de acceso cruzado entre dos usuarios
+  (`npm run check:rls`), claves solo en el servidor, límite diario de uso de IA por usuario y tokens de las
+  hojas guardados solo como hash.
+- **Método:** especificación primero (SDD), TDD y una decisión de arquitectura (ADR) por cada cambio
+  importante. Todo está en [docs/](docs/).
 
 ## Stack
 
-Next.js (App Router) · TypeScript estricto · Tailwind CSS · Supabase · Vitest · Vercel.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript estricto · Tailwind CSS 4 · Supabase
+(PostgreSQL, Auth, RLS) · Claude (`@anthropic-ai/sdk`) · OpenAI y Gemini para imágenes · OpenStreetMap ·
+Zod · Vitest · GitHub Actions · Vercel.
+
+## Estructura
+
+```
+src/
+├── domain/            TypeScript puro: guion, octavos, plan, necesidades, localizaciones, hojas (100 %)
+├── application/       Casos de uso y puertos (interfaces)
+├── infrastructure/    Adaptadores: supabase/, ia/, imagenes/, mapas/, pdf/
+├── app/               Rutas de Next.js: inicio, entrar, proyectos, ejemplos y la hoja pública
+├── components/        Componentes de la interfaz
+└── content/ejemplos/  Los dos cortos de ejemplo: guion, producción, presupuesto y storyboard
+supabase/
+├── migrations/        Esquema, RLS y funciones
+└── checks/            Prueba de aislamiento entre usuarios
+scripts/               Usuario de prueba, storyboard de los ejemplos, prueba de RLS y logo
+docs/                  Especificación y diseño técnico con los ADR
+```
 
 ## Puesta en marcha
+
+Requisitos: Node.js 24 y npm.
 
 ```bash
 npm install
 npm run dev             # http://localhost:3000
-npm test                # tests
-npm run test:coverage   # cobertura del dominio (mínimo 100 %)
-npm run typecheck
-npm run lint
 ```
 
-## Licencia
+Sin variables de entorno ya funcionan los dos ejemplos (ADR-009). Para crear proyectos propios, copia
+`.env.example` a `.env.local` y rellena al menos `NEXT_PUBLIC_SUPABASE_URL` y
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cada variable está explicada en `.env.example`:
 
-Pendiente de definir.
+| Variable | Para qué | Si falta |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cuentas y proyectos guardados | Solo los ejemplos |
+| `SUPABASE_SECRET_KEY` | Hoja pública de cada persona y alta del usuario de prueba | La hoja dice que no está disponible |
+| `ANTHROPIC_API_KEY` | Leer las necesidades del guion con Claude | El botón lo explica; lo demás funciona |
+| `OPENAI_API_KEY` o `GEMINI_API_KEY` | Dibujar el storyboard | Se ven las viñetas ya dibujadas de los ejemplos |
+
+La base de datos se crea con las migraciones de `supabase/migrations` (`npx supabase db push`).
+
+### Comandos
+
+```bash
+npm test                 # tests (Vitest)
+npm run test:coverage    # cobertura; falla si el dominio baja del 100 %
+npm run typecheck        # tsc --noEmit
+npm run lint             # ESLint
+npm run check:rls        # aislamiento entre dos usuarios contra la base remota (no deja datos)
+npm run usuario:prueba   # crea el usuario de prueba con datos inventados
+npm run storyboard:ejemplo   # dibuja las viñetas que falten de los ejemplos
+```
+
+## Usuario de prueba
+
+Para probar la parte con cuenta (subir un guion, guardar necesidades, plan, localizaciones y hojas):
+
+- **Correo:** `prueba@tfm-rodaje.test`
+- **Contraseña:** la que figura en la entrega del TFM (no se guarda en el repositorio).
+
+Ya tiene un proyecto, "Marea baja (proyecto de prueba)", con el guion de ejemplo y un equipo y reparto
+inventados. Todos los datos son ficticios. Para crearlo en otra base de datos:
+
+```bash
+TEST_USER_PASSWORD=<la que elijas> npm run usuario:prueba
+```
+
+El script solo admite correos de dominios reservados para pruebas (`.test`, `.example`...), se puede repetir
+sin duplicar nada y guarda el proyecto con la sesión del propio usuario, así que pasa por la RLS (ADR-023).
+
+## Despliegue
+
+En Vercel, importando el repositorio: no necesita configuración de build. Hay que poner las mismas variables
+de `.env.local` en el proyecto de Vercel (las que no empiezan por `NEXT_PUBLIC_` solo existen en el servidor) y
+añadir la URL de producción en Supabase, en *Authentication > URL Configuration*. Cada push a `main` pasa
+antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría de dependencias y build
+(ADR-021).
+
+## Calidad
+
+- 383 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
+- Prueba de RLS con dos usuarios contra la base real: nadie ve ni toca los proyectos, el equipo, los
+  enlaces o las necesidades de otro.
+- Tests de inyección de prompt con guiones que intentan dar órdenes a la IA (RNF-07).
+
+## Documentación
+
+- [Especificación](docs/ESPECIFICACION.md): problema, usuarios, historias de usuario con criterios DADO /
+  CUANDO / ENTONCES, requisitos no funcionales, fases y riesgos.
+- [Diseño técnico](docs/DISENO-TECNICO.md): arquitectura, 23 decisiones (ADR), modelo de datos, seguridad y
+  estrategia de tests.
+
+## Siguientes pasos
+
+- Lista de planos editable y storyboard bajo demanda en los proyectos propios (hoy, en los ejemplos).
+- Cambios destacados en la hoja de cada persona (RF-12) y hoja general en PDF (RF-13).
+- Confirmación del correo con un SMTP propio antes de abrir la app al público.
+- Importar Final Draft (`.fdx`).

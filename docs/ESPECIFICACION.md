@@ -1,6 +1,6 @@
 # Especificación · Del guion al rodaje (TFM)
 
-> Estado: borrador 0.1 · 05/12/2026 · Nombre del producto pendiente.
+> Estado: versión 1.0 · 17/12/2026 (primer borrador: 05/12/2026).
 > Formato según el máster (bloque 018 Requisitos y 019 SDD): historias de usuario, criterios
 > DADO / CUANDO / ENTONCES, prioridad MoSCoW. Esta especificación es la fuente de verdad del proyecto.
 
@@ -229,10 +229,15 @@ así que las fases siguientes se suman sin bloquear la entrega.
 | Personajes distintos entre viñetas | Storyboard poco útil | Fichas de personaje como referencia y estilo boceto |
 | Querer meter demasiado | No se entrega | Respetar las fases de la sección 8 |
 
-## 10. Decisiones pendientes
+## 10. Decisiones tomadas
 
-- Nombre del producto.
-- Stack y arquitectura (siguiente documento: diseño técnico con ADR).
-- Ritmo por defecto en páginas por día y descanso mínimo entre jornadas.
-- Proveedor de IA para el texto y para las imágenes.
-- Guion de dominio público para el corto de ejemplo.
+Las que quedaron abiertas en el primer borrador, ya resueltas:
+
+- **Nombre del producto:** "Del guion al rodaje".
+- **Stack y arquitectura:** diseño técnico, ADR-001 y sección 1.
+- **Ritmo por defecto:** 32 octavos (4 páginas) por jornada, como mucho 2 localizaciones por jornada y
+  12 horas de descanso mínimo entre jornadas; se guardan por proyecto (ADR-020).
+- **Proveedores de IA:** Claude para leer el guion (ADR-018) y OpenAI o Gemini para las imágenes del
+  storyboard, siempre detrás de puertos (ADR-005).
+- **Guiones de ejemplo:** dos cortos propios escritos para la app, "Marea baja" y "El último tranvía"
+  (ADR-012), así no hay derechos de terceros.

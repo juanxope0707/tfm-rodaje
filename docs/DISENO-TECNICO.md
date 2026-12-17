@@ -1,6 +1,6 @@
 # Diseño técnico · Del guion al rodaje
 
-> Estado: borrador 0.1 · 05/12/2026 · Desarrolla la especificación (`ESPECIFICACION.md`).
+> Estado: versión 1.0 · 17/12/2026 · Desarrolla la especificación (`ESPECIFICACION.md`).
 > Formato de design doc del máster (bloque 018): contexto, decisiones con alternativas, diseño,
 > riesgos y plan por fases. Las decisiones van como ADR numerados.
 
@@ -37,7 +37,7 @@ inyecta.
 src/
 ├── domain/            # puro, testeado al 100 %
 ├── application/       # casos de uso + puertos
-├── infrastructure/    # supabase/, ai/, images/
+├── infrastructure/    # supabase/, ia/, imagenes/, mapas/, pdf/
 ├── app/               # rutas de Next.js
 └── components/
 ```
@@ -438,6 +438,25 @@ src/
   equipo ni los enlaces de A, no revoca sus enlaces ni crea uno para su equipo, y sin sesión no se leen).
 - **Límites conocidos:** RF-12 (cambios destacados desde la última vez) y RF-13 (hoja general en PDF) siguen
   fuera; la hoja de cada persona se imprime desde el navegador.
+
+### ADR-023 · Usuario de prueba con un script que usa los casos de uso de la app
+- **Decisión:** `npm run usuario:prueba` crea la cuenta de prueba que pide RF-18 y le deja el proyecto
+  "Marea baja (proyecto de prueba)" con el guion del ejemplo y su equipo y reparto inventados. El caso de
+  uso `prepareTestAccount` (`application/cuenta-prueba.ts`) da de alta la cuenta con el puerto
+  `AccountAdmin`, entra con ella y llama a `createProjectFromScript` y `addCrewMember`, los mismos que usa la
+  interfaz. Se puede repetir: si el proyecto ya está, no hace nada.
+- **La clave secreta, solo para el alta:** es lo único que no puede hacer un usuario normal sin confirmar el
+  correo. El proyecto y el equipo se guardan con la sesión del propio usuario, así que pasan por la RLS y por
+  la función `create_project_with_breakdown` como cualquier proyecto (ADR-010). Si la cuenta ya existe no se
+  cambia su contraseña: si no encaja, el script lo dice y no toca nada.
+- **Nunca una persona real:** el correo tiene que ser de un dominio reservado para pruebas (`.test`,
+  `.example`, `.invalid` o `example.com`, RFC 2606 y 6761). La contraseña se pasa por variable de entorno
+  (`TEST_USER_PASSWORD`) y no está en el repositorio; el script no imprime claves.
+- **Fuera de Next:** los adaptadores de Supabase llevan `import "server-only"`, que fuera de Next no existe.
+  `scripts/tsconfig.json` lo resuelve al módulo vacío que trae Next y el script se lanza con
+  `tsx --tsconfig scripts/tsconfig.json`; así reutiliza los repositorios en vez de copiarlos.
+- **Pruebas:** el caso de uso con dobles en memoria (alta, repetición sin duplicados, dominios rechazados,
+  contraseña corta, cuenta existente con otra contraseña, guion sin escenas y personajes que no salen).
 
 ---
 
