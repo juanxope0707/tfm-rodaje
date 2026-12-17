@@ -133,6 +133,21 @@ añadir la URL de producción en Supabase, en *Authentication > URL Configuratio
 antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría de dependencias y build
 (ADR-021).
 
+## Cómo se ha construido con IA
+
+- **Especificación primero (SDD):** [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md) con historias de usuario,
+  criterios DADO / CUANDO / ENTONCES y prioridad MoSCoW, y [docs/DISENO-TECNICO.md](docs/DISENO-TECNICO.md) con
+  cada decisión como ADR antes de escribir el código que la implementa.
+- **Reglas para el agente:** [CLAUDE.md](CLAUDE.md) y [AGENTS.md](AGENTS.md) fijan la arquitectura, la regla de
+  dependencias, los comandos y las convenciones, y obligan a leer la guía de Next.js 16 que viene con el
+  paquete antes de tocar código de Next (cambia mucho respecto a versiones anteriores).
+- **TDD con el agente:** el test que falla va primero; el dominio se escribe hasta cubrirlo al 100 % y los
+  casos de uso se prueban con dobles de los puertos.
+- **Prototipo antes que funcionalidad:** cada sección se aprobó como pantalla navegable con datos de ejemplo
+  y después se construyó de verdad (ADR-011).
+- **Verificación:** antes de cada commit, tipos, lint, tests con cobertura y build; el CI repite lo mismo en
+  cada push. Un commit por pieza terminada y en verde.
+
 ## Calidad
 
 - 383 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
