@@ -2,6 +2,9 @@ import { paginas } from "@/components/chips";
 import type { MiembroEquipo } from "@/content/ejemplos/tipos";
 import { ejemploDe, tituloDe } from "../ejemplo";
 
+// Ejemplo estático: la validación de navegación instantánea no aplica (ADR-024).
+export const instant = false;
+
 export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/equipo">) {
   return tituloDe(params, "Reparto y equipo");
 }

@@ -458,6 +458,17 @@ src/
 - **Pruebas:** el caso de uso con dobles en memoria (alta, repetición sin duplicados, dominios rechazados,
   contraseña corta, cuenta existente con otra contraseña, guion sin escenas y personajes que no salen).
 
+### ADR-024 · Los ejemplos quedan fuera de la validación de navegación instantánea
+- **Decisión:** el layout y las páginas de `/proyectos/ejemplo/[slug]` exportan `instant = false`. Con
+  `cacheComponents`, `next dev` valida cada página como si su navegación tuviera que pintarse al instante y
+  avisaba de que se leía `params` fuera de un `Suspense`.
+- **Por qué no `Suspense`:** los ejemplos son estáticos de verdad: `generateStaticParams` da los dos slugs y
+  `next build` los genera enteros (ADR-012), así que en producción la navegación ya sale de lo prerenderizado.
+  Partir cada página en trozos con su `Suspense` solo para callar un aviso de desarrollo añadiría estados de
+  carga que nunca se ven. `instant = false` solo apaga esa validación: la ruta se sigue prerenderizando igual.
+- **Alcance:** solo los ejemplos. Los proyectos guardados (`/proyectos/[id]`) leen la sesión y siguen con sus
+  `Suspense` y la validación por defecto.
+
 ---
 
 ## 3. Modelo de datos

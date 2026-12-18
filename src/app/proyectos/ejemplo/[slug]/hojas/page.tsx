@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { HojaRodaje } from "@/components/proyecto/hoja-rodaje";
 import { ejemploDe, tituloDe } from "../ejemplo";
 
+// Ejemplo estático: la validación de navegación instantánea no aplica (ADR-024).
+export const instant = false;
+
 export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/hojas">) {
   return tituloDe(params, "Hojas de rodaje");
 }

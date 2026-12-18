@@ -4,6 +4,9 @@ import { ChipLuz } from "@/components/chips";
 import { TIPOS_PLANO, type TipoPlano, type Vineta } from "@/content/ejemplos/tipos";
 import { ejemploDe, tituloDe } from "../ejemplo";
 
+// Ejemplo estático: la validación de navegación instantánea no aplica (ADR-024).
+export const instant = false;
+
 export function generateMetadata({ params }: PageProps<"/proyectos/ejemplo/[slug]/storyboard">) {
   return tituloDe(params, "Storyboard");
 }

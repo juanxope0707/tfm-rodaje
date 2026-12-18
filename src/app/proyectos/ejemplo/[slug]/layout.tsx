@@ -6,6 +6,9 @@ import { EJEMPLOS, rutaEjemplo } from "@/content/ejemplos";
 import type { Jornada } from "@/content/ejemplos/tipos";
 import { ejemploDe } from "./ejemplo";
 
+// Ejemplo estático: la validación de navegación instantánea no aplica (ADR-024).
+export const instant = false;
+
 /** Los ejemplos se construyen enteros al compilar: no hay más que los de `src/content/ejemplos`. */
 export function generateStaticParams() {
   return EJEMPLOS.map((e) => ({ slug: e.slug }));
