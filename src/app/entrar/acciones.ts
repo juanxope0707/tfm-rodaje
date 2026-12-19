@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServidor } from "@/infrastructure/supabase/servidor";
+import { destinoSeguro } from "./destino";
 
 export type EstadoAcceso = { error?: string; aviso?: string; email?: string };
 
@@ -12,11 +13,6 @@ const Credenciales = z.object({
   password: z.string().min(8, "La contraseña necesita al menos 8 caracteres").max(72),
   siguiente: z.string().optional(),
 });
-
-/** Solo se vuelve a rutas propias: evita que ?siguiente= lleve a otra web (redirección abierta). */
-function destinoSeguro(siguiente?: string): string {
-  return siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//") ? siguiente : "/";
-}
 
 function leer(formData: FormData) {
   return Credenciales.safeParse({

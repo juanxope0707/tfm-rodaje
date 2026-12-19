@@ -47,7 +47,8 @@ flowchart TB
   instrucción (OWASP LLM01).
 - **Seguridad:** RLS en todas las tablas con una prueba de acceso cruzado entre dos usuarios
   (`npm run check:rls`), claves solo en el servidor, límite diario de uso de IA por usuario y tokens de las
-  hojas guardados solo como hash.
+  hojas guardados solo como hash. Repaso del OWASP Top 10 en la sección 4 del diseño técnico: cabeceras de
+  seguridad (ADR-025) y vuelta tras entrar limitada a rutas propias.
 - **Método:** especificación primero (SDD), TDD y una decisión de arquitectura (ADR) por cada cambio
   importante. Todo está en [docs/](docs/).
 
@@ -150,7 +151,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 
 ## Calidad
 
-- 383 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
+- 386 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
 - Prueba de RLS con dos usuarios contra la base real: nadie ve ni toca los proyectos, el equipo, los
   enlaces o las necesidades de otro.
 - Tests de inyección de prompt con guiones que intentan dar órdenes a la IA (RNF-07).
@@ -159,7 +160,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 
 - [Especificación](docs/ESPECIFICACION.md): problema, usuarios, historias de usuario con criterios DADO /
   CUANDO / ENTONCES, requisitos no funcionales, fases y riesgos.
-- [Diseño técnico](docs/DISENO-TECNICO.md): arquitectura, 23 decisiones (ADR), modelo de datos, seguridad y
+- [Diseño técnico](docs/DISENO-TECNICO.md): arquitectura, 25 decisiones (ADR), modelo de datos, seguridad y
   estrategia de tests.
 
 ## Siguientes pasos

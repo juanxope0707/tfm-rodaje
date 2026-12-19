@@ -14,8 +14,8 @@ no conocen a las de fuera**. El dominio es TypeScript puro, sin Next.js, sin Sup
 ```mermaid
 flowchart TB
   UI["Interfaz · Next.js App Router<br/>páginas, componentes, route handlers"] --> APP
-  APP["Aplicación · casos de uso<br/>DesglosarGuion, ProponerPlan, CompartirHoja..."] --> DOM
-  INF["Infraestructura · adaptadores<br/>Supabase, Claude, generador de imágenes"] --> APP
+  APP["Aplicación · casos de uso<br/>createProjectFromScript, savePlan, createCallLink..."] --> DOM
+  INF["Infraestructura · adaptadores<br/>Supabase, Claude, OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
   INF --> DOM
   DOM["Dominio · TypeScript puro<br/>guion, escenas, octavos, plan, necesidades, avisos"]
 ```
@@ -23,7 +23,8 @@ flowchart TB
 - **Dominio** (`src/domain`): modelos y reglas. Lector de Fountain, cálculo de octavos, propuesta
   de plan, deducción de necesidades, avisos. Sin dependencias externas. Cobertura 100 %.
 - **Aplicación** (`src/application`): casos de uso que orquestan. Definen los **puertos**
-  (interfaces) que necesitan: `ScriptRepository`, `ScriptAnalyzer`, `ImageGenerator`...
+  (interfaces) que necesitan: `ProjectRepository`, `NeedExtractor`, `PlanRepository`, `Geocoder`,
+  `PdfReader`, `GeneradorImagenes`...
 - **Infraestructura** (`src/infrastructure`): implementa los puertos. Es lo único que importa
   `@supabase/supabase-js` o los SDK de IA.
 - **Interfaz** (`src/app`, `src/components`): Next.js. Llama a los casos de uso desde los route
@@ -48,7 +49,10 @@ src/
 
 ### ADR-001 · Stack
 - **Decisión:** Next.js (App Router) + TypeScript estricto + Tailwind CSS v4 + Supabase
-  (PostgreSQL, Auth, Storage) + Vercel. Tests con Vitest y Playwright.
+  (PostgreSQL, Auth) + Vercel. Tests con Vitest.
+- **Revisión 1.0:** no se ha usado Storage (las viñetas de los ejemplos son ficheros estáticos y el guion
+  se guarda como texto) ni Playwright: las pantallas se prueban pintándolas en Vitest y en el navegador a
+  mano (sección 5).
 - **Por qué:** es el stack por defecto de mis proyectos personales, tiene capa gratuita en todo
   (restricción de coste cercano a cero) y Supabase da RLS para aislar a cada usuario.
 - **Alternativas:** backend separado (Express o NestJS) + SPA. Más piezas que desplegar y
@@ -82,8 +86,9 @@ src/
   documento. Se documenta en el README.
 
 ### ADR-005 · Proveedores de IA detrás de puertos
-- **Decisión:** dos puertos, `ScriptAnalyzer` (texto) e `ImageGenerator` (imágenes).
-  - Texto: Claude, con salida estructurada que se valida con Zod antes de usarla.
+- **Decisión:** dos puertos, `NeedExtractor` (texto) y `GeneradorImagenes` (imágenes).
+  - Texto: Claude lee las necesidades explícitas, con salida estructurada que se valida con Zod antes de
+    usarla (ADR-018). El desglose no usa IA: lo hace el lector de Fountain del dominio (ADR-003).
   - Imágenes: `GeneradorImagenes` (`src/application/storyboard.ts`) con dos adaptadores, OpenAI
     (`gpt-image-2`) y Gemini (`gemini-2.5-flash-image`), los dos con imágenes de referencia. Primero se
     dibuja una ficha por personaje y luego cada viñeta lleva las fichas de quien sale, para que los
@@ -103,6 +108,10 @@ src/
 - **Acceso:** la ruta pública de la hoja lee en servidor y devuelve solo los datos de esa persona.
 
 ### ADR-007 · Trabajos largos en segundo plano
+- **Estado:** aplazada en la versión 1.0. El desglose resultó ser código puro y tarda milisegundos, la
+  lectura con Claude va en tandas de 25 escenas dentro de una petición (ADR-018) y el storyboard solo se
+  dibuja con un script para los ejemplos (ADR-005). La tabla `jobs` existe, con RLS, pero no se usa todavía;
+  hará falta cuando el storyboard se dibuje bajo demanda en los proyectos propios.
 - **Decisión:** el desglose y la generación de imágenes se registran como trabajos (`jobs`) y se
   procesan por partes (escena a escena). La interfaz consulta el progreso.
 - **Por qué:** un guion de 30 páginas o diez viñetas no caben en una sola petición con los límites
@@ -469,6 +478,19 @@ src/
 - **Alcance:** solo los ejemplos. Los proyectos guardados (`/proyectos/[id]`) leen la sesión y siguen con sus
   `Suspense` y la validación por defecto.
 
+### ADR-025 · Cabeceras de seguridad sin CSP de scripts
+- **Decisión:** `next.config.ts` pone en todas las rutas una CSP con `frame-ancestors 'none'`,
+  `object-src 'none'`, `base-uri 'self'` y `form-action 'self'`, y además `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y una
+  `Permissions-Policy` que apaga cámara, micrófono, ubicación y pagos. La hoja pública mantiene su
+  `no-referrer` propio (ADR-022).
+- **Por qué sin `script-src`:** una CSP de scripts estricta en Next 16 necesita un nonce por petición (lo que
+  obliga a renderizar cada página en el momento y quita el prerenderizado de los ejemplos, ADR-012) o el
+  SRI experimental. Para la versión 1.0 se cubre lo que no tiene coste: que nadie meta la app en un marco
+  (clickjacking), plugins, cambiar la base de las URL o mandar un formulario a otra web. El mapa de
+  OpenStreetMap sigue funcionando porque no se limita qué marcos carga la app, solo quién la carga a ella.
+- **Siguiente paso:** probar el SRI de Next cuando deje de ser experimental y añadir `script-src`.
+
 ---
 
 ## 3. Modelo de datos
@@ -498,7 +520,8 @@ erDiagram
 - `places`: sitios reales con dirección y coordenadas. Varios `sets` pueden apuntar al mismo `place`.
 - `needs`: categoría, descripción, origen (`explicita` o `sugerida`), estado, responsable y la frase
   del guion de la que sale.
-- Además: `jobs` (trabajos en segundo plano) y `usage_counters` (límites de IA por usuario y día).
+- Además: `jobs` (trabajos en segundo plano, sin usar todavía: ADR-007) y `usage_counters` (límites de IA
+  por usuario y día, con `consume_quota`).
 - Todas las tablas llevan `project_id` y RLS: solo el dueño del proyecto lee y escribe.
 
 ---
@@ -514,7 +537,10 @@ erDiagram
 | Consumo sin límites (OWASP LLM10) | Cuenta obligatoria para usar IA, contador diario por usuario y demo pregenerada |
 | Fuga de claves | Claves solo en servidor, `.env.local` fuera del repo, `.env.example` documentado (RNF-05) |
 | Enlaces de hoja | Token de 128 bits, hash SHA-256 en BD, caducidad y revocación (ADR-006). La hoja pública no se indexa ni manda el token en la cabecera Referer; la clave secreta solo se usa en esa ruta y filtrando por el proyecto del enlace (ADR-022) |
-| Datos del equipo | Solo nombre, rol y contacto opcional. Aviso de privacidad |
+| Datos del equipo | Solo nombre, puesto y personaje: la app no pide teléfono ni correo (las columnas existen y no se usan). Si se añade el contacto, irá con aviso de privacidad |
+| Redirección abierta tras entrar | `?siguiente=` se resuelve como URL y solo vale si se queda en el mismo origen (`app/entrar/destino.ts`, con test) |
+| Configuración y cabeceras | CSP con `frame-ancestors`, `object-src`, `base-uri` y `form-action`, más `nosniff`, `Referrer-Policy` y `Permissions-Policy` en todas las rutas (ADR-025) |
+| Cadena de suministro | `npm audit --audit-level=high` en el CI y `package-lock.json` con `npm ci` (ADR-021) |
 
 ---
 
@@ -523,8 +549,8 @@ erDiagram
 | Nivel | Qué | Herramienta |
 |---|---|---|
 | Unitarios | Dominio completo: lector de Fountain, octavos, plan, necesidades por regla, avisos. **100 %** | Vitest |
-| Integración | Casos de uso con dobles de los puertos. RLS contra Supabase local | Vitest |
-| Extremo a extremo | Flujo de la demo y hoja de rodaje en móvil | Playwright |
+| Integración | Casos de uso con dobles de los puertos. RLS con dos usuarios contra la base remota (`npm run check:rls`) | Vitest y SQL |
+| Pantallas | Componentes pintados con datos guardados y de ejemplo; la demo y la hoja, también en el navegador a mano | Vitest |
 | IA | Guiones de prueba con desglose correcto conocido para medir aciertos | Vitest + fixtures |
 
 ---
@@ -533,7 +559,7 @@ erDiagram
 
 1. **Dominio:** lector de Fountain, octavos y propuesta de plan, con tests.
 2. Proyecto en Supabase: esquema, RLS y autenticación.
-3. Caso de uso **DesglosarGuion** con el puerto `ScriptAnalyzer` y su adaptador de Claude.
+3. Caso de uso **createProjectFromScript** con el lector de Fountain (y de PDF) del dominio.
 4. Pantallas: desglose, localizaciones y necesidades.
 5. Plan de rodaje: propuesta, ajuste y aterrizaje (fechas, horarios, direcciones).
 6. Hojas de rodaje por persona con enlaces seguros.
