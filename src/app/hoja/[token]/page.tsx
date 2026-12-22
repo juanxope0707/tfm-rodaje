@@ -1,5 +1,6 @@
 import { LinkIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { openCallSheet, type OpenResult } from "@/application/hojas";
 import { HojaPersonal } from "@/components/hoja-personal";
@@ -54,6 +55,7 @@ const MOTIVO: Record<Exclude<OpenResult, { ok: true }>["reason"] | "sin-servidor
 async function Contenido({ params }: { params: PageProps<"/hoja/[token]">["params"] }) {
   const { token } = await params;
   if (!claveSecretaConfigurada()) return <Aviso motivo="sin-servidor" />;
+  await io(); // la hora de abajo es la de cada visita, no la de la compilación
   const cliente = supabaseSecreto;
   const r = await openCallSheet(
     {

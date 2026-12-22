@@ -430,8 +430,9 @@ src/
 - **Decisión:** en la pantalla de hojas el organizador apunta al equipo (nombre, puesto y, si actúa, el
   personaje del guion), reparte las necesidades ("quién trae qué") y crea un enlace por persona. El enlace
   abre `/hoja/<token>`: una página pública, de solo lectura y lista para imprimir, con la hora de citación,
-  el sitio con mapa, sus escenas y lo que le toca traer (RF-11). Sin migración: `crew_members`,
-  `call_links` y `needs.responsible_id` ya estaban en el esquema inicial (ADR-006).
+  el sitio con mapa, sus escenas y lo que le toca traer (RF-11). Sin tablas nuevas: `crew_members`,
+  `call_links` y `needs.responsible_id` ya estaban en el esquema inicial (ADR-006). Una migración aparte da
+  a la clave del servidor permiso de lectura, y solo de lectura, sobre las tablas que usa la hoja.
 - **Qué ve cada persona (dominio, `domain/call-sheet.ts`, 100 %):** un intérprete ve las jornadas en las que
   sale su personaje y solo sus escenas; el equipo técnico ve todas las jornadas con escenas, enteras. "Te
   toca traer" son las necesidades que tiene asignadas en esas escenas; a un intérprete se le añaden el
