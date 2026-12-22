@@ -28,11 +28,40 @@ const TITLE_PAGE_KEYS = new Set([
   "VERSION",
 ]);
 
-const SCENE_NUMBER = /\s*#([^#\s]+)#\s*$/;
-const CHARACTER_EXTENSION = /\s*\([^)]*\)\s*$/;
+// El guion lo escribe el usuario: estas funciones recorren el texto una sola vez. Con expresiones regulares
+// como /\s*#…#\s*$/ un texto preparado tarda en proporción al cuadrado de su largo (ADR-003).
+
+/** Quita los bloques entre dos marcas. Uno que no se cierra se queda como texto. */
+function stripBlocks(text: string, open: string, close: string): string {
+  let kept = "";
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf(open, from);
+    const end = start === -1 ? -1 : text.indexOf(close, start + open.length);
+    if (end === -1) return kept + text.slice(from);
+    kept += text.slice(from, start);
+    from = end + close.length;
+  }
+}
 
 function stripNotesAndBoneyard(text: string): string {
-  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\[\[[\s\S]*?\]\]/g, "");
+  return stripBlocks(stripBlocks(text, "/*", "*/"), "[[", "]]");
+}
+
+/** Separa el número forzado del final: "INT. BAR - DÍA #12A#" da "INT. BAR - DÍA" y "12A". */
+function splitSceneNumber(raw: string): { heading: string; number?: string } {
+  const start = raw.lastIndexOf("#", raw.length - 2);
+  const number = raw.slice(start + 1, -1);
+  if (start === -1 || !raw.endsWith("#") || number === "" || /\s/.test(number)) return { heading: raw };
+  return { heading: raw.slice(0, start).trim(), number };
+}
+
+/** Quita el último paréntesis del final, si lo hay: "ANA (V.O.)" pasa a "ANA". */
+function stripExtension(cue: string): string {
+  const name = cue.trimEnd();
+  if (!name.endsWith(")")) return name;
+  const open = name.indexOf("(", name.lastIndexOf(")", name.length - 2) + 1);
+  return open === -1 ? name : name.slice(0, open).trimEnd();
 }
 
 function isBlank(line: string | undefined): boolean {
@@ -50,7 +79,7 @@ function isUppercase(text: string): boolean {
 /** Quita marcas de Fountain y extensiones: "@ana (V.O.) ^" pasa a "ANA". */
 export function normalizeCharacterName(cue: string): string {
   let name = cue.trim().replace(/^@/, "").replace(/\^$/, "").trim();
-  while (CHARACTER_EXTENSION.test(name)) name = name.replace(CHARACTER_EXTENSION, "").trim();
+  for (let shorter = stripExtension(name); shorter !== name; shorter = stripExtension(name)) name = shorter;
   return name.replace(/\s+/g, " ").toLocaleUpperCase("es");
 }
 
@@ -70,7 +99,7 @@ function readTitlePage(lines: string[]): { titlePage: Record<string, string>; bo
       titlePage[key] = pair[2].trim();
     } else {
       // Línea con sangría: continúa el valor anterior.
-      titlePage[key] = [titlePage[key], lines[i].trim()].filter(Boolean).join("\n");
+      titlePage[key] = titlePage[key] ? `${titlePage[key]}\n${lines[i].trim()}` : lines[i].trim();
     }
   }
   return { titlePage, bodyStart: i };
@@ -86,7 +115,7 @@ function isCharacterCue(line: string, prev: string | undefined, next: string | u
   const t = line.trim();
   if (!isBlank(prev) || isBlank(next)) return false;
   if (t.startsWith("@")) return true;
-  const name = t.replace(/\^$/, "").replace(CHARACTER_EXTENSION, "").trim();
+  const name = stripExtension(t.replace(/\^$/, "")).trim();
   return isUppercase(name) && !t.startsWith("!");
 }
 
@@ -102,6 +131,7 @@ export function parseFountain(source: string): Script {
 
   const scenes: Scene[] = [];
   let current: Scene | null = null;
+  let speakers = new Set<string>();
   let previousLight: TimeOfDay = "SIN_DEFINIR";
 
   const push = (element: ScriptElement) => current?.elements.push(element);
@@ -117,8 +147,7 @@ export function parseFountain(source: string): Script {
 
     if (forcedHeading || (isBlank(prev) && isBlank(next) && isHeadingLine(t))) {
       const raw = forcedHeading ? t.slice(1).trim() : t;
-      const number = SCENE_NUMBER.exec(raw)?.[1];
-      const heading = raw.replace(SCENE_NUMBER, "").trim();
+      const { heading, number } = splitSceneNumber(raw);
       const parsed = parseHeading(heading, previousLight);
       previousLight = parsed.timeOfDay;
       current = {
@@ -130,6 +159,7 @@ export function parseFountain(source: string): Script {
         speakingCharacters: [],
       };
       scenes.push(current);
+      speakers = new Set();
       continue;
     }
 
@@ -141,7 +171,8 @@ export function parseFountain(source: string): Script {
     if (isCharacterCue(line, prev, next)) {
       const name = normalizeCharacterName(t);
       push({ kind: "character", text: name });
-      if (current && !current.speakingCharacters.includes(name)) {
+      if (current && !speakers.has(name)) {
+        speakers.add(name);
         current.speakingCharacters.push(name);
       }
       // El bloque de diálogo sigue hasta la siguiente línea en blanco.
@@ -154,7 +185,9 @@ export function parseFountain(source: string): Script {
     }
 
     // Acción: el párrafo sigue hasta la siguiente línea en blanco.
-    const paragraph = [t.replace(/^!/, "").replace(/^>\s*(.*?)\s*<$/, "$1")];
+    const first = t.replace(/^!/, "");
+    const centered = first.length > 1 && first.startsWith(">") && first.endsWith("<");
+    const paragraph = [centered ? first.slice(1, -1).trim() : first];
     while (i + 1 < lines.length && !isBlank(lines[i + 1])) {
       i++;
       paragraph.push(lines[i].trim());

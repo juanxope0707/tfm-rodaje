@@ -76,6 +76,9 @@ src/
 - **Alcance del lector:** portada, encabezados de escena (también en español: INTERIOR, EXTERIOR,
   DÍA, NOCHE), personajes con extensiones (V.O., O.S., OFF, CONT'D, CONT.), diálogos, acotaciones,
   transiciones, notas `[[ ]]` y bloques ignorados `/* */`.
+- **Coste proporcional al texto:** el guion lo escribe el usuario, así que el lector no usa expresiones
+  regulares que puedan retroceder sobre él (ReDoS, CWE-1333). Notas, números de escena y extensiones se
+  buscan recorriendo el texto una vez; un test lee textos preparados de 100 000 caracteres.
 
 ### ADR-004 · Duración en octavos de página, estimada
 - **Decisión:** la duración de cada escena se estima simulando la maqueta estándar de guion
@@ -326,7 +329,8 @@ src/
 - **Límite diario (RNF-03, OWASP LLM10):** cada lectura gasta una unidad de `consume_quota('guion', n)`
   (migración inicial) antes de llamar a la IA; `n` es `AI_DAILY_SCRIPT_LIMIT` (5 por defecto). Un guion
   largo se manda en tandas de 25 escenas y cuenta como una sola lectura; si una tanda falla, no se guarda
-  nada a medias.
+  nada a medias. Por eso cada lectura tiene un tope de 150 escenas y 150 000 caracteres: si el guion pasa,
+  se explica sin gastar cupo ni llamar a la IA.
 - **Sin clave:** si falta `OPENAI_API_KEY`, el botón explica que la lectura con IA no está activada y
   el resto del desglose funciona igual (ADR-009).
 - **Límites conocidos:** una lectura es una llamada síncrona (ADR-007 queda para cuando los guiones lo

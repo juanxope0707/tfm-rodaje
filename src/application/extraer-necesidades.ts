@@ -58,6 +58,13 @@ const Envelope = z.object({ needs: z.array(z.unknown()) });
 /** Escenas por llamada: un guion largo no cabe bien en una sola respuesta. */
 export const BATCH_SIZE = 25;
 
+/**
+ * Tope de una lectura. El cupo diario cuenta lecturas, así que sin esto un guion enorme gastaría en una sola
+ * lo que quisiera (RNF-03, OWASP LLM10). Un corto de 40 páginas ronda los 100 000 caracteres.
+ */
+export const MAX_SCENES = 150;
+export const MAX_CHARS = 150_000;
+
 export interface ExtractionInputScene {
   id: string;
   order: number;
@@ -84,12 +91,20 @@ export async function extractExplicitNeeds(
 ): Promise<ExtractionResult> {
   if (!z.string().uuid().safeParse(projectId).success) return { ok: false, error: "No se encuentra el proyecto." };
   if (!scenes.length) return { ok: false, error: "El proyecto no tiene escenas que leer." };
-  if (!(await quota.consume("guion"))) {
-    return { ok: false, error: "Has llegado al límite diario de lecturas con IA. Vuelve a intentarlo mañana." };
-  }
 
   const byRef = new Map(scenes.map((s) => [String(s.order), s]));
   const payload: ExtractionScene[] = scenes.map((s) => ({ ref: String(s.order), heading: s.heading, text: sceneText(s.elements) }));
+  const chars = payload.reduce((sum, s) => sum + s.heading.length + s.text.length, 0);
+  if (scenes.length > MAX_SCENES || chars > MAX_CHARS) {
+    return {
+      ok: false,
+      error: "El guion es demasiado largo para leerlo con IA (máximo 150 escenas y 150 000 caracteres). Puedes añadir las necesidades a mano.",
+    };
+  }
+
+  if (!(await quota.consume("guion"))) {
+    return { ok: false, error: "Has llegado al límite diario de lecturas con IA. Vuelve a intentarlo mañana." };
+  }
 
   // Primero se leen todas las tandas; si una falla, no se guarda nada a medias
   const candidates: ExtractedNeed<NeedCategory>[] = [];

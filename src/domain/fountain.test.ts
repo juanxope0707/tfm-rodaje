@@ -184,8 +184,51 @@ describe("parseFountain: casos límite", () => {
   });
 });
 
+describe("parseFountain: textos preparados para atascarlo", () => {
+  const N = 100_000;
+  const bar = "INT. BAR - DÍA\n\n";
+
+  it.each([
+    ["notas sin cerrar", bar + "[[".repeat(N / 2)],
+    ["bloques sin cerrar", bar + "/*".repeat(N / 2)],
+    ["espacios en el encabezado", `INT. BAR${" ".repeat(N)}X\n\nNada.`],
+    ["espacios en el personaje", `${bar}ANA${" ".repeat(N)}X\nHola.`],
+    ["paréntesis sin cerrar en el personaje", `${bar}ANA ${"(".repeat(N)}\nHola.`],
+  ])("lee deprisa %s", (_, source) => {
+    const start = performance.now();
+    expect(parseFountain(source).scenes).toHaveLength(1);
+    // Tarda milésimas; con las expresiones regulares de antes eran varios segundos
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("quita las marcas de una línea centrada, también si va forzada con !", () => {
+    const script = parseFountain(`${bar}> FIN <\n\n!>FIN<`);
+    expect(script.scenes[0].elements.map((e) => e.text)).toEqual(["FIN", "FIN"]);
+  });
+
+  it("deja como texto una nota o un bloque sin cerrar", () => {
+    const script = parseFountain(`${bar}Uno [[fuera]] dos [[ tres. /* cuatro`);
+    expect(script.scenes[0].elements).toEqual([{ kind: "action", text: "Uno  dos [[ tres. /* cuatro" }]);
+  });
+
+  it("solo toma como número lo que va entre dos # al final y sin espacios", () => {
+    const heading = (line: string) => {
+      const [scene] = parseFountain(`${line}\n\nNada.`).scenes;
+      return [scene.heading, scene.number];
+    };
+    expect(heading("INT. BAR #12A#")).toEqual(["INT. BAR", "12A"]);
+    expect(heading("INT. BAR #1 2#")).toEqual(["INT. BAR #1 2#", undefined]);
+    expect(heading("INT. BAR ##")).toEqual(["INT. BAR ##", undefined]);
+    expect(heading("INT. BAR #")).toEqual(["INT. BAR #", undefined]);
+    expect(heading("INT. BAR #3")).toEqual(["INT. BAR #3", undefined]);
+  });
+});
+
 describe("normalizeCharacterName", () => {
   it.each([
+    ["ANA)", "ANA)"],
+    ["ANA (V.O.) X)", "ANA (V.O.) X)"],
+    ["ANA ((OFF)", "ANA"],
     ["ANA (V.O.)", "ANA"],
     ["LUIS (O.S.) (CONT'D)", "LUIS"],
     ["@de la Fuente", "DE LA FUENTE"],

@@ -4,6 +4,8 @@ import { RepositorioEnMemoria } from "./__fixtures__/repositorio-necesidades";
 import {
   BATCH_SIZE,
   extractExplicitNeeds,
+  MAX_CHARS,
+  MAX_SCENES,
   type AiQuota,
   type ExtractionScene,
   type NeedExtractor,
@@ -129,6 +131,23 @@ describe("extractExplicitNeeds", () => {
     await extractExplicitNeeds({ repo, extractor: ia, quota: cupo }, PROYECTO, muchas);
     expect(ia.llamadas.map((l) => l.length)).toEqual([BATCH_SIZE, 3]);
     expect(cupo.usados).toBe(1);
+  });
+
+  it("no lee un guion enorme: ni gasta cupo ni llama a la IA (RNF-03)", async () => {
+    const ia = new ExtractorFalso(() => ({ needs: [] }));
+    const escenas = (n: number) => Array.from({ length: n }, (_, i) => escena(`s${i}`, i + 1, []));
+    const conTexto = (n: number) => [{ ...escena("s1", 1, [{ kind: "action", text: "a".repeat(n) }]), heading: "" }];
+
+    for (const enorme of [escenas(MAX_SCENES + 1), conTexto(MAX_CHARS + 1), [{ ...cocina, heading: "a".repeat(MAX_CHARS) }]]) {
+      const r = await extractExplicitNeeds({ repo, extractor: ia, quota: cupo }, PROYECTO, enorme);
+      expect(r).toEqual({ ok: false, error: expect.stringContaining("demasiado largo") });
+    }
+    expect(cupo.usados).toBe(0);
+    expect(ia.llamadas).toEqual([]);
+
+    for (const justo of [escenas(MAX_SCENES), conTexto(MAX_CHARS)]) {
+      expect(await extractExplicitNeeds({ repo, extractor: ia, quota: cupo }, PROYECTO, justo)).toMatchObject({ ok: true });
+    }
   });
 
   it("respeta el límite diario por usuario sin llamar a la IA (RNF-03)", async () => {

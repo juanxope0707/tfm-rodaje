@@ -37,7 +37,12 @@ const CONTINUOUS_WORDS = new Set([
   "MISMO MOMENTO",
 ]);
 
-const SEGMENT_SEPARATOR = /\s+[-–—]\s+/;
+/** Se aplica con los espacios ya juntos: así un encabezado con miles de espacios no lo atasca (ADR-003). */
+const SEGMENT_SEPARATOR = / [-–—] /;
+
+function splitSegments(text: string): string[] {
+  return text.replace(/\s+/g, " ").split(SEGMENT_SEPARATOR).map((s) => s.trim());
+}
 
 export interface ParsedHeading {
   intExt: IntExt;
@@ -82,7 +87,7 @@ export function parseHeading(heading: string, previous: TimeOfDay = "SIN_DEFINIR
   const prefix = match ? match[1] : "INT";
   const rest = match ? trimmed.slice(match[0].length) : trimmed;
 
-  const segments = rest.split(SEGMENT_SEPARATOR).map((s) => s.trim()).filter(Boolean);
+  const segments = splitSegments(rest).filter(Boolean);
   let timeOfDay: TimeOfDay = "SIN_DEFINIR";
   if (segments.length > 1) {
     const resolved = toTimeOfDay(segments[segments.length - 1], previous);
@@ -92,7 +97,7 @@ export function parseHeading(heading: string, previous: TimeOfDay = "SIN_DEFINIR
     }
   }
 
-  const setName = segments.join(" - ").replace(/\s+/g, " ").toUpperCase();
+  const setName = segments.join(" - ").toUpperCase();
   return { intExt: toIntExt(prefix), setName: setName || "SIN LOCALIZACIÓN", timeOfDay };
 }
 
@@ -101,5 +106,5 @@ export function parseHeading(heading: string, previous: TimeOfDay = "SIN_DEFINIR
  * "CASA DE ANA - COCINA" y "CASA DE ANA - SALÓN" proponen "CASA DE ANA".
  */
 export function suggestPlace(setName: string): string {
-  return setName.split(SEGMENT_SEPARATOR)[0].trim();
+  return splitSegments(setName)[0];
 }
