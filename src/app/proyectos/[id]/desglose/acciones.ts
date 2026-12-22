@@ -1,10 +1,9 @@
 "use server";
 
-import Anthropic from "@anthropic-ai/sdk";
 import { refresh } from "next/cache";
 import { extractExplicitNeeds, type ExtractionResult } from "@/application/extraer-necesidades";
 import { addManualNeed, decideSuggestion, removeNeed, setNeedStatus } from "@/application/necesidades";
-import { ExtractorClaude } from "@/infrastructure/ia/claude";
+import { ExtractorOpenAI } from "@/infrastructure/ia/openai";
 import { CupoIASupabase } from "@/infrastructure/supabase/cupo-ia";
 import { RepositorioNecesidadesSupabase } from "@/infrastructure/supabase/repositorio-necesidades";
 import { RepositorioProyectosSupabase } from "@/infrastructure/supabase/repositorio-proyectos";
@@ -82,11 +81,11 @@ const LIMITE_DIARIO_IA = 5;
 
 /**
  * RF-03: la IA lee el guion guardado y propone las necesidades que menciona. Se guardan solo las que
- * citan una frase real de su escena (ADR-018). Sin clave de Anthropic en el servidor, se explica.
+ * citan una frase real de su escena (ADR-018). Sin clave de OpenAI en el servidor, se explica.
  */
 export async function extraerConIA(projectId: string): Promise<EstadoLecturaIA> {
   if (!(await usuarioActual())) return { error: MENSAJE_SIN_SESION };
-  const clave = process.env.ANTHROPIC_API_KEY;
+  const clave = process.env.OPENAI_API_KEY;
   if (!clave) return { error: "La lectura con IA no está activada en este servidor. Puedes añadir las necesidades a mano." };
   const proyecto = await new RepositorioProyectosSupabase().get(projectId);
   if (!proyecto) return { error: "No se encuentra el proyecto." };
@@ -97,7 +96,7 @@ export async function extraerConIA(projectId: string): Promise<EstadoLecturaIA> 
     r = await extractExplicitNeeds(
       {
         repo: new RepositorioNecesidadesSupabase(),
-        extractor: new ExtractorClaude(new Anthropic({ apiKey: clave }), process.env.ANTHROPIC_MODEL || undefined),
+        extractor: new ExtractorOpenAI(clave, process.env.OPENAI_TEXT_MODEL || undefined),
         quota: new CupoIASupabase(limite),
       },
       proyecto.id,

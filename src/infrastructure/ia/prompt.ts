@@ -1,15 +1,11 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { ExtractionResponse, type ExtractionScene, type NeedExtractor } from "@/application/extraer-necesidades";
+import type { ExtractionScene } from "@/application/extraer-necesidades";
 
 /**
- * Adaptador de Claude para el puerto NeedExtractor (ADR-005, ADR-018). Solo en servidor: la clave nunca
- * llega al navegador. La respuesta va con salida estructurada (el esquema de la aplicación) y aun así el
- * caso de uso la vuelve a validar: aquí no se confía en nada de lo que devuelve.
+ * Lo que se le dice a la IA que lee el guion (ADR-018), aparte del proveedor.
  *
- * Contra la inyección de prompt (OWASP LLM01, RNF-07): las instrucciones van solo en `system`; el guion va
- * en el mensaje del usuario como JSON entre etiquetas, con `<` escapado para que ningún texto del guion
- * pueda cerrar la etiqueta; la IA no tiene herramientas y lo único que puede devolver son necesidades.
+ * Contra la inyección de prompt (OWASP LLM01, RNF-07): las instrucciones van solo en el mensaje de sistema;
+ * el guion va en el mensaje del usuario como JSON entre etiquetas, con `<` y `>` escapados para que ningún
+ * texto del guion pueda cerrar la etiqueta; la IA no tiene herramientas y solo puede devolver necesidades.
  */
 
 export const SYSTEM_PROMPT = `Eres ayudante de producción y haces el desglose de un guion de cine en español.
@@ -39,25 +35,4 @@ Reglas:
 export function mensajeGuion(escenas: readonly ExtractionScene[]): string {
   const datos = JSON.stringify(escenas).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return `Haz el desglose de estas escenas.\n\n<guion>\n${datos}\n</guion>`;
-}
-
-export class ExtractorClaude implements NeedExtractor {
-  constructor(
-    private readonly cliente: Anthropic,
-    private readonly modelo = "claude-opus-5-5",
-  ) {}
-
-  async extract(escenas: ExtractionScene[]): Promise<unknown> {
-    const respuesta = await this.cliente.messages.parse({
-      model: this.modelo,
-      max_tokens: 16000,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: mensajeGuion(escenas) }],
-      output_config: { effort: "medium", format: zodOutputFormat(ExtractionResponse) },
-    });
-    if (respuesta.stop_reason === "refusal") throw new Error("Claude se ha negado a leer el guion");
-    if (respuesta.stop_reason === "max_tokens") throw new Error("La respuesta de Claude ha quedado cortada");
-    if (!respuesta.parsed_output) throw new Error("Claude no ha devuelto el desglose con la forma pedida");
-    return respuesta.parsed_output;
-  }
 }

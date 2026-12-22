@@ -20,7 +20,7 @@ producciones grandes. La propuesta: **del guion al rodaje en una tarde**.
 |---|---|---|
 | Guion | Sube el guion en **Fountain** o en **PDF con texto** (exportado de Final Draft, Fade In, WriterDuet...). Un PDF escaneado se rechaza explicando por qué | RF-01 |
 | Desglose | Escenas con número, interior o exterior, día o noche, localización, personajes y duración en **octavos de página** | RF-02 |
-| Necesidades | Lo que el guion nombra lo lee **Claude** y solo se guarda si cita una frase real de su escena. Lo que el guion no dice pero el rodaje exige (noche exterior, coche en marcha, menores, animales, agua, lluvia) lo sugieren **reglas en código**. Estado, responsable y vistas por departamento, localización y jornada | RF-03, RF-04, RF-06 |
+| Necesidades | Lo que el guion nombra lo lee **OpenAI** y solo se guarda si cita una frase real de su escena. Lo que el guion no dice pero el rodaje exige (noche exterior, coche en marcha, menores, animales, agua, lluvia) lo sugieren **reglas en código**. Estado, responsable y vistas por departamento, localización y jornada | RF-03, RF-04, RF-06 |
 | Localizaciones | Decorados agrupados en sitios reales, con dirección y **mapa de OpenStreetMap**, y aviso de permiso en la vía pública | RF-05 |
 | Plan de rodaje | Propuesta **determinista** por localización y día o noche; mover escenas entre jornadas, fechas, citación y fin. Avisos: jornada sin fecha, sitio sin dirección, descanso corto, ritmo, menores de noche | RF-07 a RF-10 |
 | Hojas de rodaje | Un **enlace por persona**, revocable y con caducidad, con su citación, el sitio con mapa, sus escenas y lo que le toca traer. Lista para imprimir | RF-11 |
@@ -36,7 +36,7 @@ está en la sección 3 de la [especificación](docs/ESPECIFICACION.md).
 flowchart TB
   UI["Interfaz · Next.js App Router<br/>páginas, server actions"] --> APP
   APP["Aplicación · casos de uso y puertos"] --> DOM
-  INF["Infraestructura · Supabase, Claude,<br/>OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
+  INF["Infraestructura · Supabase,<br/>OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
   DOM["Dominio · TypeScript puro<br/>lector de Fountain, octavos, plan, avisos, reglas"]
 ```
 
@@ -55,7 +55,7 @@ flowchart TB
 ## Stack
 
 Next.js 16 (App Router, Cache Components) · React 19 · TypeScript estricto · Tailwind CSS 4 · Supabase
-(PostgreSQL, Auth, RLS) · Claude (`@anthropic-ai/sdk`) · OpenAI y Gemini para imágenes · OpenStreetMap ·
+(PostgreSQL, Auth, RLS) · OpenAI para leer el guion · OpenAI y Gemini para imágenes · OpenStreetMap ·
 Zod · Vitest · GitHub Actions · Vercel.
 
 ## Estructura
@@ -92,7 +92,6 @@ Sin variables de entorno ya funcionan los dos ejemplos (ADR-009). Para crear pro
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cuentas y proyectos guardados | Solo los ejemplos |
 | `SUPABASE_SECRET_KEY` | Hoja pública de cada persona y alta del usuario de prueba | La hoja dice que no está disponible |
-| `ANTHROPIC_API_KEY` | Leer las necesidades del guion con Claude | El botón lo explica; lo demás funciona |
 | `OPENAI_API_KEY` o `GEMINI_API_KEY` | Dibujar el storyboard | Se ven las viñetas ya dibujadas de los ejemplos |
 
 La base de datos se crea con las migraciones de `supabase/migrations` (`npx supabase db push`).

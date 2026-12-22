@@ -15,7 +15,7 @@ no conocen a las de fuera**. El dominio es TypeScript puro, sin Next.js, sin Sup
 flowchart TB
   UI["Interfaz · Next.js App Router<br/>páginas, componentes, route handlers"] --> APP
   APP["Aplicación · casos de uso<br/>createProjectFromScript, savePlan, createCallLink..."] --> DOM
-  INF["Infraestructura · adaptadores<br/>Supabase, Claude, OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
+  INF["Infraestructura · adaptadores<br/>Supabase, OpenAI y Gemini, OpenStreetMap, PDF"] --> APP
   INF --> DOM
   DOM["Dominio · TypeScript puro<br/>guion, escenas, octavos, plan, necesidades, avisos"]
 ```
@@ -87,7 +87,7 @@ src/
 
 ### ADR-005 · Proveedores de IA detrás de puertos
 - **Decisión:** dos puertos, `NeedExtractor` (texto) y `GeneradorImagenes` (imágenes).
-  - Texto: Claude lee las necesidades explícitas, con salida estructurada que se valida con Zod antes de
+  - Texto: OpenAI lee las necesidades explícitas, con salida estructurada que se valida con Zod antes de
     usarla (ADR-018). El desglose no usa IA: lo hace el lector de Fountain del dominio (ADR-003).
   - Imágenes: `GeneradorImagenes` (`src/application/storyboard.ts`) con dos adaptadores, OpenAI
     (`gpt-image-2`) y Gemini (`gemini-2.5-flash-image`), los dos con imágenes de referencia. Primero se
@@ -109,7 +109,7 @@ src/
 
 ### ADR-007 · Trabajos largos en segundo plano
 - **Estado:** aplazada en la versión 1.0. El desglose resultó ser código puro y tarda milisegundos, la
-  lectura con Claude va en tandas de 25 escenas dentro de una petición (ADR-018) y el storyboard solo se
+  lectura con IA va en tandas de 25 escenas dentro de una petición (ADR-018) y el storyboard solo se
   dibuja con un script para los ejemplos (ADR-005). La tabla `jobs` existe, con RLS, pero no se usa todavía;
   hará falta cuando el storyboard se dibuje bajo demanda en los proyectos propios.
 - **Decisión:** el desglose y la generación de imágenes se registran como trabajos (`jobs`) y se
@@ -308,10 +308,15 @@ src/
 - **Por qué `explicita` y no sugerencia:** la cita comprobada demuestra que el guion lo dice (RF-03), que
   es justo la diferencia con las sugeridas (ADR-017). Se ven como cualquier otra necesidad, con la frase
   al pasar por encima, y se quitan con un clic si no sirven.
-- **Adaptador:** `ExtractorClaude` con el SDK oficial (`@anthropic-ai/sdk`) y salida estructurada
-  (`output_config.format` con el mismo esquema Zod de la aplicación). Modelo `claude-opus-5-5`, cambiable
-  con `ANTHROPIC_MODEL`. Si Claude se niega, se corta o no da la forma pedida, se lanza y no se guarda nada.
-- **Inyección de prompt (RNF-07, OWASP LLM01):** las instrucciones van solo en `system`; el guion va en el
+- **Adaptador:** `ExtractorOpenAI` (`infrastructure/ia/openai.ts`) con `chat/completions` y salida
+  estructurada estricta (`response_format.json_schema` sacado con `z.toJSONSchema` del mismo esquema Zod de la
+  aplicación). Modelo `gpt-5.5`, cambiable con `OPENAI_TEXT_MODEL`. Si OpenAI falla, se niega, se corta o no da
+  JSON, se lanza y no se guarda nada. Las instrucciones y el envoltorio del guion están en
+  `infrastructure/ia/prompt.ts`, aparte del proveedor: cambiar de IA es cambiar solo el adaptador.
+- **Por qué OpenAI y no Claude:** al principio el adaptador era de Claude. Se cambió para que toda la IA
+  del producto (guion e imágenes) vaya con una sola cuenta y una sola clave, `OPENAI_API_KEY`. El puerto,
+  el caso de uso, el dominio y sus tests no cambiaron.
+- **Inyección de prompt (RNF-07, OWASP LLM01):** las instrucciones van solo en el mensaje de sistema; el guion va en el
   mensaje del usuario como JSON entre `<guion>` y `</guion>`, con `<` y `>` escapados para que ningún texto
   pueda cerrar la etiqueta; la IA no tiene herramientas; cada necesidad se valida una a una (categoría de
   la lista, longitudes, escena existente) y la cita se comprueba en el dominio. Lo peor que puede pasar es
@@ -322,7 +327,7 @@ src/
   (migración inicial) antes de llamar a la IA; `n` es `AI_DAILY_SCRIPT_LIMIT` (5 por defecto). Un guion
   largo se manda en tandas de 25 escenas y cuenta como una sola lectura; si una tanda falla, no se guarda
   nada a medias.
-- **Sin clave:** si falta `ANTHROPIC_API_KEY`, el botón explica que la lectura con IA no está activada y
+- **Sin clave:** si falta `OPENAI_API_KEY`, el botón explica que la lectura con IA no está activada y
   el resto del desglose funciona igual (ADR-009).
 - **Límites conocidos:** una lectura es una llamada síncrona (ADR-007 queda para cuando los guiones lo
   pidan: con cortos cabe en el tiempo de una función). Si el organizador quita una necesidad de la IA y
