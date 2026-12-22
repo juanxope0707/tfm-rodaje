@@ -7,6 +7,8 @@ desglose por escenas, las localizaciones con sus días estimados, la lista de ne
 una propuesta de plan de rodaje y una hoja de rodaje para cada persona del equipo, que la abre en el móvil
 sin crear cuenta.
 
+**App publicada:** [tfm-rodaje.vercel.app](https://tfm-rodaje.vercel.app). Los dos cortos de ejemplo se abren sin cuenta.
+
 ## El problema
 
 En un corto, la misma persona dirige, produce y hace de ayudante de dirección. Con el guion terminado le
@@ -153,7 +155,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 
 ## Calidad
 
-- 398 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
+- 402 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
 - Prueba de RLS con dos usuarios contra la base real: nadie ve ni toca los proyectos, el equipo, los
   enlaces o las necesidades de otro.
 - Tests de inyección de prompt con guiones que intentan dar órdenes a la IA (RNF-07).
