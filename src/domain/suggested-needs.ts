@@ -148,12 +148,13 @@ const RULES: readonly Rule[] = [
   },
 ];
 
-/** Frases de la acción de la escena, tal cual, para poder citarlas. */
+/** Frases de la acción de la escena, enteras, para poder citarlas. */
 function sentencesOf(elements: readonly ScriptElement[]): string[] {
   return elements
     .filter((e) => e.kind === "action")
-    .flatMap((e) => e.text.split("\n"))
-    .flatMap((line) => line.split(/(?<=[.!?…])\s+/))
+    // Un PDF corta las líneas por el ancho de la página, no al acabar la frase
+    .map((e) => e.text.replace(/\s+/g, " "))
+    .flatMap((text) => text.split(/(?<=[.!?…])\s/))
     .map((f) => f.trim())
     .filter(Boolean);
 }

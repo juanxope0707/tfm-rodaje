@@ -33,6 +33,16 @@ describe("suggestNeeds (RF-04: lo que el guion no dice pero el rodaje exige)", (
     expect(reglasDe(escena("e1", "EXT", "SIN_DEFINIR"))).toEqual([]);
   });
 
+  it("cita la frase entera aunque el PDF la parta en varias líneas", () => {
+    const [n] = suggestNeeds([
+      escena("e9", "EXT", "DIA", "Una furgoneta azul, comida por el\nsol, circula entre campos\nde trigo. Nadie más."),
+    ]);
+    expect(n).toMatchObject({
+      rule: "coche-en-marcha",
+      quote: "Una furgoneta azul, comida por el sol, circula entre campos de trigo.",
+    });
+  });
+
   it("un coche en marcha pide soporte de cámara o rodaje remolcado, con la frase de la que sale", () => {
     const [n] = suggestNeeds([
       escena("e2", "INT", "DIA", "Amanece.\nMarta conduce el coche por la autovía. Pablo duerme."),
