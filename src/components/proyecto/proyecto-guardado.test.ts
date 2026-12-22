@@ -5,7 +5,7 @@ import type { StoredNeed } from "@/application/necesidades";
 import { planOf, warningScenesOf } from "@/application/plan";
 import type { StoredProject } from "@/application/proyectos";
 import { suggestNeeds } from "@/domain/suggested-needs";
-import { consultasDe } from "./datos-ejemplo";
+import { consultasDe, fechasDeRodaje } from "./datos-ejemplo";
 import { espacioDeProyecto } from "./proyecto-guardado";
 import { TableroDesglose } from "./tablero-desglose";
 import { TableroPlan } from "./tablero-plan";
@@ -213,5 +213,23 @@ describe("pantallas compartidas con un proyecto guardado", () => {
     );
     expect(html).toContain("todavía no se ha guardado");
     expect(html).toContain("Jornada sin fecha");
+  });
+});
+
+describe("fechas de rodaje de la cabecera", () => {
+  it("van de la primera a la última aunque las jornadas estén desordenadas", () => {
+    expect(fechasDeRodaje(["2027-07-21", "2027-07-12"])).toBe("Del 12 de julio al 21 de julio de 2027");
+  });
+
+  it("una sola fecha no se enseña como intervalo", () => {
+    expect(fechasDeRodaje(["2027-03-15", "2027-03-15"])).toBe("El 15 de marzo de 2027");
+  });
+
+  it("si cambia el año, lo dice en las dos", () => {
+    expect(fechasDeRodaje(["2027-12-30", "2028-01-02"])).toBe("Del 30 de diciembre de 2027 al 2 de enero de 2028");
+  });
+
+  it("sin fechas no hay texto", () => {
+    expect(fechasDeRodaje([])).toBeUndefined();
   });
 });

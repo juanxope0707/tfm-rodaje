@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { paginas } from "@/components/chips";
+import { fechasDeRodaje } from "@/components/proyecto/datos-ejemplo";
 import { NavegacionProyecto } from "@/components/proyecto/navegacion";
 import { PizarraProyecto } from "@/components/proyecto/pizarra";
 import { proyectoDe, rutaProyecto, SECCIONES_GUARDADO } from "./espacio";
@@ -33,8 +34,9 @@ export default function EspacioProyecto({ children, params }: LayoutProps<"/proy
 type Params = LayoutProps<"/proyectos/[id]">["params"];
 
 async function Pizarra({ params }: { params: Params }) {
-  const { consultas } = await proyectoDe(params);
+  const { consultas, plan } = await proyectoDe(params);
   const { analisis } = consultas.proyecto;
+  const fechas = plan.days.flatMap((d) => (d.date ? [d.date] : []));
   return (
     <PizarraProyecto
       titulo={analisis.title}
@@ -42,7 +44,7 @@ async function Pizarra({ params }: { params: Params }) {
       casillas={[
         { nombre: "Guion", valor: `${analisis.scenes.length} escenas · ${paginas(analisis.totalEighths)}` },
         { nombre: "Autoría", valor: analisis.author ?? "Sin indicar en la portada" },
-        { nombre: "Rodaje", valor: "Sin fechas todavía" },
+        { nombre: "Rodaje", valor: fechasDeRodaje(fechas) ?? "Sin fechas todavía" },
       ]}
     />
   );

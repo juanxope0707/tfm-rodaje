@@ -23,6 +23,20 @@ export function fechaDe(iso: string): string {
   return FECHA_LARGA.format(new Date(`${iso}T12:00:00Z`));
 }
 
+const DIA_Y_MES = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** "Del 12 de julio al 21 de julio de 2027": de la primera a la última fecha, o undefined si no hay ninguna. */
+export function fechasDeRodaje(fechas: readonly string[]): string | undefined {
+  const orden = [...fechas].sort();
+  if (orden.length === 0) return undefined;
+  const [primera, ultima] = [orden[0], orden[orden.length - 1]];
+  const corta = (iso: string) => DIA_Y_MES.format(new Date(`${iso}T12:00:00Z`));
+  const anyo = (iso: string) => ` de ${iso.slice(0, 4)}`;
+  if (primera === ultima) return `El ${corta(primera)}${anyo(primera)}`;
+  const anyoPrimera = primera.slice(0, 4) === ultima.slice(0, 4) ? "" : anyo(primera);
+  return `Del ${corta(primera)}${anyoPrimera} al ${corta(ultima)}${anyo(ultima)}`;
+}
+
 function aMinutos(hora: string): number {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + m;
