@@ -92,7 +92,8 @@ Sin variables de entorno ya funcionan los dos ejemplos (ADR-009). Para crear pro
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cuentas y proyectos guardados | Solo los ejemplos |
 | `SUPABASE_SECRET_KEY` | Hoja pública de cada persona y alta del usuario de prueba | La hoja dice que no está disponible |
-| `OPENAI_API_KEY` o `GEMINI_API_KEY` | Dibujar el storyboard | Se ven las viñetas ya dibujadas de los ejemplos |
+| `OPENAI_API_KEY` | Leer las necesidades del guion y dibujar el storyboard | El botón de leer lo explica; se ven las viñetas ya dibujadas de los ejemplos |
+| `GEMINI_API_KEY` | Alternativa a OpenAI para dibujar el storyboard | Se usa OpenAI |
 
 La base de datos se crea con las migraciones de `supabase/migrations` (`npx supabase db push`).
 
@@ -127,9 +128,11 @@ sin duplicar nada y guarda el proyecto con la sesión del propio usuario, así q
 
 ## Despliegue
 
-En Vercel, importando el repositorio: no necesita configuración de build. Hay que poner las mismas variables
-de `.env.local` en el proyecto de Vercel (las que no empiezan por `NEXT_PUBLIC_` solo existen en el servidor) y
-añadir la URL de producción en Supabase, en *Authentication > URL Configuration*. Cada push a `main` pasa
+En Vercel, importando el repositorio: no necesita configuración de build. `vercel.json` pone las funciones en
+Dublín, junto a la base de datos (Irlanda). Hay que poner cuatro variables en el proyecto de Vercel:
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `OPENAI_API_KEY`. Las
+dos últimas son secretas: solo en el entorno *Production*, nunca en *Preview*, porque el repositorio es público.
+Después se añade la URL de producción en Supabase, en *Authentication > URL Configuration*. Cada push a `main` pasa
 antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría de dependencias y build
 (ADR-021).
 
@@ -150,7 +153,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 
 ## Calidad
 
-- 386 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
+- 398 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
 - Prueba de RLS con dos usuarios contra la base real: nadie ve ni toca los proyectos, el equipo, los
   enlaces o las necesidades de otro.
 - Tests de inyección de prompt con guiones que intentan dar órdenes a la IA (RNF-07).
