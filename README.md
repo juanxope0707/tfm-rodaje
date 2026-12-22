@@ -9,6 +9,8 @@ sin crear cuenta.
 
 **App publicada:** [tfm-rodaje.vercel.app](https://tfm-rodaje.vercel.app). Los dos cortos de ejemplo se abren sin cuenta.
 
+**Presentación:** [slides en PDF](docs/slides.pdf).
+
 ## El problema
 
 En un corto, la misma persona dirige, produce y hace de ayudante de dirección. Con el guion terminado le
@@ -115,14 +117,14 @@ npm run storyboard:ejemplo   # dibuja las viñetas que falten de los ejemplos
 
 Para probar la parte con cuenta (subir un guion, guardar necesidades, plan, localizaciones y hojas):
 
-- **Correo:** `prueba@tfm-rodaje.test`
+- **Correo:** `tribunal@tfm-rodaje.test`
 - **Contraseña:** la que figura en la entrega del TFM (no se guarda en el repositorio).
 
 Ya tiene un proyecto, "Marea baja (proyecto de prueba)", con el guion de ejemplo y un equipo y reparto
 inventados. Todos los datos son ficticios. Para crearlo en otra base de datos:
 
 ```bash
-TEST_USER_PASSWORD=<la que elijas> npm run usuario:prueba
+TEST_USER_EMAIL=tribunal@tfm-rodaje.test TEST_USER_PASSWORD=<la que elijas> npm run usuario:prueba
 ```
 
 El script solo admite correos de dominios reservados para pruebas (`.test`, `.example`...), se puede repetir
@@ -155,7 +157,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 
 ## Calidad
 
-- 402 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
+- 403 tests en Vitest; el dominio, al 100 % de líneas, ramas y funciones.
 - Prueba de RLS con dos usuarios contra la base real: nadie ve ni toca los proyectos, el equipo, los
   enlaces o las necesidades de otro.
 - Tests de inyección de prompt con guiones que intentan dar órdenes a la IA (RNF-07).
@@ -170,6 +172,7 @@ antes por el CI de GitHub Actions: lint, tipos, tests con cobertura, auditoría 
 ## Siguientes pasos
 
 - Lista de planos editable y storyboard bajo demanda en los proyectos propios (hoy, en los ejemplos).
+- Corregir a mano el encabezado y los personajes de una escena (RF-02; hoy se corrigen necesidades, sitios y plan).
 - Cambios destacados en la hoja de cada persona (RF-12) y hoja general en PDF (RF-13).
 - Confirmación del correo con un SMTP propio antes de abrir la app al público.
 - Importar Final Draft (`.fdx`).
